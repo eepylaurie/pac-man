@@ -96,6 +96,18 @@ The application currently has a minimal entry point in `pac-man.py` and a tempor
 
 ## Project Management
 
+Project planning and development documentation can be found in [`docs/project_management/`](docs/project_management/).
+
+The documentation includes:
+
+- Project analysis and technology choices.
+- Development timeline and milestones.
+- Team organization and responsibilities.
+- Progress tracking.
+- Risk analysis.
+- Blockers and conflicts.
+- Acceptance test plan.
+
 ## Resources
 
 ### Documentation
