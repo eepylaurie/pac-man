@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from src.highscore import (
+    MAX_HIGHSCORES,
     HighscoreEntry,
     HighscoreManager,
     validate_player_name,
@@ -174,3 +175,72 @@ def test_save_entries(tmp_path: Path) -> None:
         {"name": "Laurie", "score": 1500},
         {"name": "Sara", "score": 1200},
     ]
+
+
+def test_add_score(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    manager = HighscoreManager(file_path)
+
+    manager.add_score("Laurie", 1500)
+
+    assert manager.entries == [HighscoreEntry("Laurie", 1500)]
+
+
+def test_add_score_sorts_entries(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    manager = HighscoreManager(file_path)
+
+    manager.add_score("Laurie", 1000)
+    manager.add_score("Sara", 2000)
+    manager.add_score("Alex", 1500)
+
+    assert manager.entries == [
+        HighscoreEntry("Sara", 2000),
+        HighscoreEntry("Alex", 1500),
+        HighscoreEntry("Laurie", 1000),
+    ]
+
+
+def test_add_score_keeps_top_ten(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    manager = HighscoreManager(file_path)
+
+    for score in range(1, 12):
+        manager.add_score(f"Player{score}", score * 100)
+
+    assert len(manager.entries) == MAX_HIGHSCORES
+    assert manager.entries[0].score == 1100
+    assert manager.entries[-1].score == 200
+
+
+def test_add_score_invalid_name(tmp_path: Path) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+
+    with pytest.raises(ValueError, match="Invalid player name"):
+        manager.add_score("Laurie!", 1500)
+
+    assert manager.entries == []
+
+
+@pytest.mark.parametrize("score", [-1, 1.5, "1500", True])
+def test_add_score_invalid_score(
+    tmp_path: Path,
+    score: object,
+) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+
+    with pytest.raises(ValueError, match="Invalid score"):
+        manager.add_score("Laurie", score)  # type: ignore[arg-type]
+
+    assert manager.entries == []
+
+
+def test_add_score_saves_to_file(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    manager = HighscoreManager(file_path)
+
+    manager.add_score("Laurie", 1500)
+
+    new_manager = HighscoreManager(file_path)
+
+    assert new_manager.entries == [HighscoreEntry("Laurie", 1500)]
