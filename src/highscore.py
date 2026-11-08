@@ -58,6 +58,17 @@ class HighscoreManager:
             if valid_entry is not None:
                 self.entries.append(valid_entry)
 
+    def save(self) -> None:
+        """Save highscores to the JSON file."""
+        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+        data = [
+            {"name": entry.name, "score": entry.score}
+            for entry in self.entries
+        ]
+
+        with self.file_path.open("w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+
     def validate_entry(self, entry: object) -> HighscoreEntry | None:
         """Validate a highscore entry from JSON data."""
         if not isinstance(entry, dict):

@@ -146,3 +146,31 @@ def test_load_mixed_entries(tmp_path: Path) -> None:
         HighscoreEntry(name="Laurie", score=1500),
         HighscoreEntry(name="Sara", score=1000),
     ]
+
+
+def test_save_creates_file(tmp_path: Path) -> None:
+    file_path = tmp_path / "data" / "highscores.json"
+    manager = HighscoreManager(file_path)
+
+    manager.save()
+
+    assert file_path.exists()
+
+
+def test_save_entries(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    manager = HighscoreManager(file_path)
+    manager.entries = [
+        HighscoreEntry("Laurie", 1500),
+        HighscoreEntry("Sara", 1200),
+    ]
+
+    manager.save()
+
+    with file_path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    assert data == [
+        {"name": "Laurie", "score": 1500},
+        {"name": "Sara", "score": 1200},
+    ]
