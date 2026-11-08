@@ -69,6 +69,20 @@ class HighscoreManager:
         with self.file_path.open("w", encoding="utf-8") as file:
             json.dump(data, file, indent=4)
 
+    def add_score(self, name: str, score: int) -> None:
+        """Add a new score to the leaderboard."""
+        if not validate_player_name(name):
+            raise ValueError("Invalid player name.")
+
+        if not isinstance(score, int) or isinstance(score, bool) or score < 0:
+            raise ValueError("Invalid score.")
+
+        self.entries.append(HighscoreEntry(name=name.strip(), score=score))
+        self.entries.sort(key=lambda entry: entry.score, reverse=True)
+        self.entries = self.entries[:MAX_HIGHSCORES]
+
+        self.save()
+
     def validate_entry(self, entry: object) -> HighscoreEntry | None:
         """Validate a highscore entry from JSON data."""
         if not isinstance(entry, dict):
