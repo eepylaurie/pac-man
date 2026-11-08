@@ -46,7 +46,12 @@ class HighscoreManager:
         try:
             with self.file_path.open("r", encoding="utf-8") as file:
                 data = json.load(file)
-        except (FileNotFoundError, json.JSONDecodeError, OSError):
+        except (
+            FileNotFoundError,
+            json.JSONDecodeError,
+            OSError,
+            UnicodeDecodeError,
+        ):
             return
 
         if not isinstance(data, list):
@@ -57,6 +62,9 @@ class HighscoreManager:
 
             if valid_entry is not None:
                 self.entries.append(valid_entry)
+
+        self.entries.sort(key=lambda entry: entry.score, reverse=True)
+        self.entries = self.entries[:MAX_HIGHSCORES]
 
     def save(self) -> None:
         """Save highscores to the JSON file."""
@@ -82,6 +90,10 @@ class HighscoreManager:
         self.entries = self.entries[:MAX_HIGHSCORES]
 
         self.save()
+
+    def get_top_scores(self) -> list[HighscoreEntry]:
+        """Return the top highscore entries."""
+        return self.entries.copy()
 
     def validate_entry(self, entry: object) -> HighscoreEntry | None:
         """Validate a highscore entry from JSON data."""

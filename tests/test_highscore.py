@@ -107,6 +107,20 @@ def test_load_valid_file(tmp_path: Path) -> None:
     ]
 
 
+def test_load_sorts_and_keeps_top_ten(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+
+    data = [{"name": f"Player{i}", "score": i * 100} for i in range(1, 12)]
+
+    file_path.write_text(json.dumps(data), encoding="utf-8")
+
+    manager = HighscoreManager(file_path)
+
+    assert len(manager.entries) == MAX_HIGHSCORES
+    assert manager.entries[0].score == 1100
+    assert manager.entries[-1].score == 200
+
+
 def test_load_corrupted_file(tmp_path: Path) -> None:
     file_path = tmp_path / "highscores.json"
 
@@ -147,6 +161,15 @@ def test_load_mixed_entries(tmp_path: Path) -> None:
         HighscoreEntry(name="Laurie", score=1500),
         HighscoreEntry(name="Sara", score=1000),
     ]
+
+
+def test_load_invalid_encoding(tmp_path: Path) -> None:
+    file_path = tmp_path / "highscores.json"
+    file_path.write_bytes(b"\xff\xfe\xfa")
+
+    manager = HighscoreManager(file_path)
+
+    assert manager.entries == []
 
 
 def test_save_creates_file(tmp_path: Path) -> None:
@@ -244,3 +267,26 @@ def test_add_score_saves_to_file(tmp_path: Path) -> None:
     new_manager = HighscoreManager(file_path)
 
     assert new_manager.entries == [HighscoreEntry("Laurie", 1500)]
+
+
+def test_get_top_scores(tmp_path: Path) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+    manager.add_score("Laurie", 1500)
+    manager.add_score("Sara", 2000)
+
+    result = manager.get_top_scores()
+
+    assert result == [
+        HighscoreEntry("Sara", 2000),
+        HighscoreEntry("Laurie", 1500),
+    ]
+
+
+def test_get_top_scores_returns_copy(tmp_path: Path) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+    manager.add_score("Laurie", 1500)
+
+    result = manager.get_top_scores()
+    result.clear()
+
+    assert len(manager.entries) == 1
