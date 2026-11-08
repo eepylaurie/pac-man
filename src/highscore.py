@@ -1,6 +1,8 @@
 """Persistent highscore manager for the Pac-Man game."""
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 import re
 
 MAX_HIGHSCORES: int = 10
@@ -26,3 +28,54 @@ def validate_player_name(name: object) -> bool:
         return False
 
     return bool(re.fullmatch(r"[a-zA-Z0-9 ]+", name))
+
+
+class HighscoreManager:
+    """Manage loading, saving and updating highscores."""
+
+    def __init__(self, file_path: Path) -> None:
+        """Initialize the highscore manager."""
+        self.file_path = file_path
+        self.entries: list[HighscoreEntry] = []
+        self.load()
+
+    def load(self) -> None:
+        """Load valid highscores from the JSON file."""
+        self.entries = []
+
+        try:
+            with self.file_path.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            return
+
+        if not isinstance(data, list):
+            return
+
+        for entry in data:
+            valid_entry = self.validate_entry(entry)
+
+            if valid_entry is not None:
+                self.entries.append(valid_entry)
+
+    def validate_entry(self, entry: object) -> HighscoreEntry | None:
+        """Validate a highscore entry from JSON data."""
+        if not isinstance(entry, dict):
+            return None
+
+        name = entry.get("name")
+        score = entry.get("score")
+
+        if not isinstance(name, str):
+            return None
+
+        if not validate_player_name(name):
+            return None
+
+        if not isinstance(score, int) or isinstance(score, bool):
+            return None
+
+        if score < 0:
+            return None
+
+        return HighscoreEntry(name=name.strip(), score=score)
