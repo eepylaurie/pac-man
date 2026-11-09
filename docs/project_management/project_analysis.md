@@ -59,13 +59,17 @@ The main objectives are:
 
 ### 3.4 Persistent Highscore Storage
 
-**Choice:** We plan to store highscores in a local JSON file (`highscores.json` by default). The filename will be configurable through the `highscore_filename` setting in `config.json`.
+**Choice:** Highscores are stored in a local JSON file. The highscore system is implemented in `src/highscore.py` through the `HighscoreManager` class.
 
-**Reasons for this choice:**
+**Implementation details:**
 
 - **Human-readable format:** JSON files are easy to inspect and modify during development and peer evaluation.
 - **Standard library support:** Python's built-in `json` module provides the functionality needed to read and write highscore data.
-- **Error handling:** File operations will use context managers and appropriate exception handling to handle missing files, corrupted JSON and permission errors gracefully.
+- **Data validation:** Player names and scores are validated before entries are accepted.
+- **Sorting and limits:** Entries are sorted by score in descending order, with a maximum of 10 entries.
+- **Error handling:** Missing files, corrupted JSON, invalid encodings and file access errors are handled appropriately.
+
+The highscore manager accepts a file path, allowing the application to determine the storage location through its configuration.
 
 ### 3.5 Code Quality and Error Handling
 
@@ -74,6 +78,6 @@ The main objectives are:
 **Reasons for this choice:**
 
 - **Consistent code style:** Flake8 will help identify style violations and common code issues.
-- **Static type checking:** Mypy will be used in strict mode to detect type-related errors before runtime.
+- **Static type checking:** Mypy will be used to detect type-related errors before runtime.
 - **Reliable configuration handling:** Invalid configuration values will be validated and replaced with safe defaults where appropriate.
 - **Graceful error handling:** Expected errors, such as missing files, invalid JSON data and file access problems, will be handled appropriately to prevent unnecessary application crashes.

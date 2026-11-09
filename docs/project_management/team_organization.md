@@ -15,9 +15,11 @@ Responsibilities are initially divided by module to allow both team members to w
 
 | Team Member | Primary Responsibilities | Secondary / Review Role |
 |---|---|---|
-| **`lmatthes`** | Highscore system (`src/highscore.py`) | Review of the configuration module |
-| **`sabo-gla`** | Configuration loader (`src/config.py`) | Review of the highscore module |
+| **`lmatthes`** | Highscore system (`src/highscore.py`) | Review and test the configuration module |
+| **`sabo-gla`** | Configuration loader (`src/config.py`) | Review and test the highscore module |
 | **Both** | Project setup, shared module interfaces, integration, testing and documentation | Code reviews and technical decisions |
+
+Each team member is responsible for implementing and testing their assigned modules. Both members participate in reviewing the overall implementation and resolving integration issues.
 
 Additional responsibilities will be agreed upon as development progresses.
 
@@ -35,6 +37,10 @@ Additional responsibilities will be agreed upon as development progresses.
 - Features are implemented and committed incrementally.
 - Code quality is checked using Flake8 and Mypy.
 - Integration issues are discussed and resolved together.
+- Team members communicate delays or blockers as early as possible.
+- Each team member provides updates on their assigned tasks.
+- Changes are committed and pushed regularly to the shared GitHub repository.
+- Before integrating changes, the responsible team member verifies that their implementation works.
 
 ## 5. Responsibility Updates
 

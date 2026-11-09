@@ -69,11 +69,15 @@ The following tests will verify that configuration files and highscore data are 
 | CD07 | Provide missing or invalid configuration values | Safe defaults are used and clear messages are provided. |
 | CD08 | Include unknown configuration keys | Unknown keys are ignored without causing errors. |
 | CD09 | Start the game without an existing highscore file | The game handles the missing file and can initialize an empty highscore list. |
-| CD10 | Load a corrupted highscore file | The invalid data is handled without an unexpected crash. |
+| CD10 | Load a corrupted highscore file or a file containing invalid entries | Corrupted data is handled without an unexpected crash. Invalid entries are rejected while valid entries are retained where possible. |
 | CD11 | Save a new highscore | The score and player name are stored persistently. |
 | CD12 | Close and restart the game after saving a highscore | Previously saved scores are loaded correctly. |
-| CD13 | Enter a player name longer than 10 characters or containing invalid characters | The name is sanitized according to the defined validation rules. |
+| CD13 | Enter an empty player name, a name longer than 10 characters or a name containing invalid characters | The invalid name is rejected and is not added to the highscore list. Valid names with surrounding whitespace are stored without that whitespace. |
 | CD14 | Save more than 10 scores | Only the top 10 scores are retained and displayed. |
+| CD15 | Load a highscore file containing more than 10 valid entries | Only the 10 highest scores are retained in descending order. |
+| CD16 | Attempt to add a negative score | The score is rejected and the highscore list remains unchanged. |
+| CD17 | Attempt to add a score using an invalid player name | The entry is rejected and is not saved. |
+| CD18 | Load a highscore file containing invalid score types | Invalid entries are skipped without causing an unexpected crash. |
 
 ## 5. Technical and Integration Acceptance Tests
 

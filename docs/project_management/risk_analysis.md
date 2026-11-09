@@ -36,7 +36,7 @@ Each identified risk is assessed according to its likelihood of occurring and it
 | R5 | Data handling errors | Medium | Medium | Medium |
 | R6 | Insufficient testing | Medium | High | High |
 | R7 | Packaging problems | Medium | High | High |
-| R8 | Communication issues | Medium | Medium | Medium |
+| R8 | Communication issues | High | Medium | High |
 
 The priority is determined by considering both likelihood and impact. Risks with high priority require particular attention during development.
 
@@ -44,16 +44,16 @@ The priority is determined by considering both likelihood and impact. Risks with
 
 The following measures will be used to reduce the likelihood and impact of the identified risks.
 
-| ID | Mitigation Strategy |
-|---|---|
-| R1 | Prioritize mandatory requirements, follow the development timeline and reserve time for unexpected delays. |
-| R2 | Agree on module interfaces and data formats before implementation. Integrate modules incrementally and review changes together. |
-| R3 | Inspect the provided MazeGenerator package early and test its functionality before integrating it into the game. |
-| R4 | Divide complex features into smaller tasks, implement them incrementally and test each component separately. |
-| R5 | Validate configuration and highscore data, handle file-related exceptions and provide safe defaults where appropriate. |
-| R6 | Test individual modules throughout development and perform acceptance testing against the project requirements. |
-| R7 | Test the packaged game in a clean environment and verify that all required dependencies and files are included. |
-| R8 | Maintain regular communication, clarify responsibilities and discuss technical decisions together. |
+| ID | Risk | Mitigation Strategy |
+|---|---|---|
+| R1 | Schedule delays | Prioritize mandatory requirements, review progress against the timeline regularly, communicate delays early and redistribute tasks if necessary. Reserve time for unexpected delays and final testing. |
+| R2 | Integration issues | Agree on module interfaces and data formats before implementation. Integrate components incrementally and review each other's code. |
+| R3 | External dependency issues | Inspect the provided MazeGenerator package early, test its behaviour and verify compatibility with the project environment. |
+| R4 | Technical complexity | Divide complex features into smaller tasks, implement them incrementally and test each component before integration. |
+| R5 | Data handling errors | Validate configuration and highscore data, handle file errors and provide sensible defaults where appropriate. |
+| R6 | Insufficient testing | Test individual modules throughout development, perform integration tests and reserve time for the full acceptance test plan. |
+| R7 | Packaging problems | Test the packaged game in a clean environment and verify that all required files and dependencies are included. |
+| R8 | Communication issues | Maintain regular communication, provide updates on assigned tasks, communicate delays or blockers early and agree on responsibilities and deadlines together. |
 
 ## 5. Risk Monitoring
 

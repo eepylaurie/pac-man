@@ -24,6 +24,8 @@ When a blocker or conflict occurs:
 
 ## 3. Current Status
 
-No blockers or technical conflicts have been formally recorded during the initial project setup and planning phase.
+No blockers or technical conflicts have been formally recorded so far.
 
-This section will be updated as development progresses.
+The initial project setup and highscore implementation were completed without any formally recorded blockers.
+
+This section will be updated if new blockers, technical conflicts or significant development issues arise.
