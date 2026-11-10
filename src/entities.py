@@ -64,3 +64,29 @@ class Entity:
         self.x = self.spawn_x
         self.y = self.spawn_y
         self.direction = (0, 0)
+
+
+class Player(Entity):
+    def __init__(self, start_x: int, start_y: int, lives: int = 3) -> None:
+        super().__init__(start_x, start_y)
+        self.lives: int = lives
+        self.queued_direction: tuple[int, int] = (0, 0)
+
+    def set_desired_direction(self, dx: int, dy: int) -> None:
+        if (dx, dy) in DIRECTION_BITS:
+            self.queued_direction = (dx, dy)
+
+    def step(self, grid: list[list[int]]) -> bool:
+        qdx, qdy = self.queued_direction
+        if (qdx, qdy) != (0, 0) and self.move_if_valid(grid, qdx, qdy):
+            return True
+
+        cdx, cdy = self.direction
+        if (cdx, cdy) != (0, 0) and self.move_if_valid(grid, cdx, cdy):
+            return True
+
+        return False
+
+    def respawn(self) -> None:
+        self.reset_to_spawn()
+        self.queued_direction = (0, 0)
