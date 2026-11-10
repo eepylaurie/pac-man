@@ -66,7 +66,11 @@ def strip_json_comments(raw_text: str) -> str:
 
 
 def _clamp_int(
-    data: dict[str, Any], key: str, default: int, min_val: int, max_val: int
+    data: dict[str, Any],
+    key: str,
+    default: int,
+    min_val: int,
+    max_val: int,
 ) -> int:
     """Extract and clamp an integer setting from a dictionary.
 
@@ -82,21 +86,24 @@ def _clamp_int(
     """
     if key not in data:
         print(
-            f"[CONFIG WARNING] Missing key '{key}'. Using default value: {default}."
+            f"[CONFIG WARNING] Missing key '{key}'. "
+            f"Using default value: {default}."
         )
         return default
 
     val = data[key]
     if isinstance(val, bool) or not isinstance(val, int):
         print(
-            f"[CONFIG WARNING] Invalid type for '{key}' ({val!r}). Using default value: {default}."
+            f"[CONFIG WARNING] Invalid type for '{key}' ({val!r}). "
+            f"Using default value: {default}."
         )
         return default
 
     if val < min_val or val > max_val:
         clamped = max(min_val, min(max_val, val))
         print(
-            f"[CONFIG WARNING] Value for '{key}' ({val}) out of range [{min_val}, {max_val}]. Clamped to {clamped}."
+            f"[CONFIG WARNING] Value for '{key}' ({val}) out of range "
+            f"[{min_val}, {max_val}]. Clamped to {clamped}."
         )
         return clamped
 
@@ -119,7 +126,6 @@ def load_config(filepath: str) -> GameConfig:
         raise ValueError(
             f"Configuration file '{filepath}' must have a .json extension."
         )
-
     if not os.path.isfile(filepath):
         raise ValueError(f"Configuration file '{filepath}' does not exist.")
 
@@ -136,13 +142,15 @@ def load_config(filepath: str) -> GameConfig:
         parsed: Any = json.loads(cleaned)
     except json.JSONDecodeError as exc:
         print(
-            f"[CONFIG WARNING] Malformed JSON in '{filepath}' (line {exc.lineno}): {exc.msg}. Falling back to safe defaults."
+            f"[CONFIG WARNING] Malformed JSON in '{filepath}' "
+            f"(line {exc.lineno}): {exc.msg}. Falling back to safe defaults."
         )
         parsed = {}
 
     if not isinstance(parsed, dict):
         print(
-            "[CONFIG WARNING] Root JSON element must be an object. Using safe defaults."
+            "[CONFIG WARNING] Root JSON element must be an object. "
+            "Using safe defaults."
         )
         parsed = {}
 
@@ -153,7 +161,8 @@ def load_config(filepath: str) -> GameConfig:
     highscore_file = parsed.get("highscore_filename", "highscores.json")
     if not isinstance(highscore_file, str) or not highscore_file.strip():
         print(
-            "[CONFIG WARNING] Invalid 'highscore_filename'. Using default 'highscores.json'."
+            "[CONFIG WARNING] Invalid 'highscore_filename'. "
+            "Using default 'highscores.json'."
         )
         highscore_file = "highscores.json"
 
