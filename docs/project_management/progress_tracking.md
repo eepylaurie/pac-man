@@ -1,4 +1,3 @@
-
 # Progress Tracking
 
 This document records completed work, compares actual progress with planned milestones, and tracks changes throughout development.
@@ -75,21 +74,66 @@ The following checks were executed successfully after implementation:
 | `make lint` | Passed |
 | `make lint-strict` | Passed |
 
+---
+
+## 2026-11-10 — Entity and Player Implementation
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Entity initialization implemented | Completed | `src/entities.py` — `Entity.__init__()` |
+| Entity movement validation implemented | Completed | `Entity.can_move()` |
+| Wall collision checks implemented | Completed | Direction bitmask checks |
+| Grid boundary checks implemented | Completed | `Entity.can_move()` |
+| Valid movement implemented | Completed | `Entity.move_if_valid()` |
+| Valid movement directions detection implemented | Completed | `Entity.get_valid_directions()` |
+| Entity respawn logic implemented | Completed | `Entity.reset_to_spawn()` |
+| Player initialization implemented | Completed | `Player.__init__()` |
+| Player lives initialized | Completed | Default of 3 lives |
+| Queued direction handling implemented | Completed | `Player.set_desired_direction()` |
+| Player movement logic implemented | Completed | `Player.step()` |
+| Direction buffering implemented | Completed | Queued direction attempted before current direction |
+| Player respawn logic implemented | Completed | `Player.respawn()` |
+| Entity test suite implemented | Completed | `tests/test_entities.py` — 24 test cases |
+| Player test suite implemented | Completed | `tests/test_entities.py` — 15 test cases |
+| Entity implementation committed | Completed | `feat: implement entity movement logic` |
+| Entity tests committed | Completed | `test: add entity movement and initialization tests` |
+| Player implementation committed | Completed | `feat: implement player movement logic` |
+| Player tests committed | Completed | `test: add player movement tests` |
+
+### Verification
+
+The following checks were executed successfully after implementation:
+
+| Command | Result |
+|---|---|
+| `uv run python -m pytest tests/test_entities.py -v` | Passed — 39 test cases |
+| `make lint` | Passed |
+| `make lint-strict` | Passed |
+| Git changes pushed to GitHub | Completed |
 
 ### Current Status
 
-The initial project setup and planning phase are complete.
+The initial project setup, planning and documentation phases are complete.
 
-The development environment, dependencies, application entry point and code quality tools are configured.
+The highscore manager has been implemented and tested.
 
-The first application component, the highscore manager, has been implemented, tested and committed. It supports player name validation, persistent score storage, leaderboard sorting and a maximum of 10 entries.
+The Entity and Player components have now also been implemented, tested and pushed to GitHub. The movement logic supports wall and boundary collision checks, direction buffering, valid movement and respawning.
 
-Development has therefore moved from project setup into implementation.
+The project now has three implemented application components:
+
+- Highscore manager
+- Entity
+- Player
+
+Development is continuing with the remaining game components and integration work.
 
 ### Next Steps
 
-- Confirm the implementation status of `src/config.py` (Sara).
+- Confirm the implementation status of `src/config.py` and `src/maze_adapter.py` (Sara).
+- Integrate the maze adapter with the Entity and Player movement logic.
 - Review and agree on shared module interfaces and data formats.
 - Continue implementing the remaining game components.
-- Integrate the completed highscore manager with the game.
+- Integrate the highscore manager with the game.
 - Expand testing as additional components are implemented.

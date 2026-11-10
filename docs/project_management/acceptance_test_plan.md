@@ -123,8 +123,25 @@ The following statuses will be used:
 - **Failed:** The actual result does not match the expected result.
 - **Blocked:** The test cannot be performed because a required feature or dependency is unavailable.
 
-Test results will be recorded using the following format:
+### 7.1 Development Verification Results
+
+The following development-level tests have been completed. These results provide evidence of progress but do not replace the full application acceptance tests.
+
+| Component | Verification | Actual Result | Status |
+|---|---|---|---|
+| Highscore manager | Highscore unit tests | All tests passed. | Passed |
+| Entity | Entity initialization, movement validation, wall collision, valid directions and spawn reset | All 24 Entity test cases passed. | Passed |
+| Player | Player initialization, direction buffering, movement and respawn | All 15 Player test cases passed. | Passed |
+| Code quality | `make lint` | No lint errors. | Passed |
+| Code quality | `make lint-strict` | Strict lint checks passed. | Passed |
+
+**Important:** These results refer to unit tests and code-quality checks. Full acceptance tests involving the graphical interface, maze integration, gameplay and packaging still need to be performed.
+
+### 7.2 Acceptance Test Result Tracking
+
+Individual acceptance test results will be recorded using the following format:
 
 | Test ID | Actual Result | Status | Notes |
 |---|---|---|---|
 | | | Not tested | |
+
