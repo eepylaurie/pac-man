@@ -1,0 +1,111 @@
+try:
+    from mazegenerator.mazegenerator import MazeGenerator
+except ImportError:
+    from mazegenerator import MazeGenerator  # type: ignore[no-redef]
+
+
+WALL_NORTH: int = 1
+WALL_EAST: int = 2
+WALL_SOUTH: int = 4
+WALL_WEST: int = 8
+CLOSED_BLOCK: int = 15
+
+DIRECTION_BITS: dict[tuple[int, int], int] = {
+    (0, -1): WALL_NORTH,
+    (1, 0): WALL_EAST,
+    (0, 1): WALL_SOUTH,
+    (-1, 0): WALL_WEST,
+}
+
+
+class MazeLevel:
+    """Represents a generated Pac-Man level grid, pacgums, and spawns."""
+
+    def __init__(
+        self,
+        width: int = 19,
+        height: int = 19,
+        seed: int = 0,
+        max_pacgums: int = 42,
+    ) -> None:
+        """Generate a new maze using the assigned MazeGenerator package."""
+        self.width: int = max(15, width)
+        self.height: int = max(15, height)
+        self.seed: int = seed
+        self.max_pacgums: int = max(1, max_pacgums)
+
+        # build the physical walls
+        self.grid: list[list[int]] = self._build_grid()
+
+        self.player_spawn: tuple[int, int] = (
+            self.width // 2,
+            self.height // 2,
+        )
+
+        self.corners: list[tuple[int, int]] = [
+            (0, 0),
+            (self.width - 1, 0),
+            (0, self.height - 1),
+            (self.width - 1, self.height - 1),
+        ]
+
+        self.pacgums: set[tuple[int, int]] = set()
+        self.super_pacgums: set[tuple[int, int]] = set()
+
+    def _build_grid(self) -> list[list[int]]:
+        """Invoke the external MazeGenerator with perfect=False safely.
+
+        Returns:
+            2D list of wall bitmask integers (0..15).
+        """
+        try:
+            generator = MazeGenerator(
+                size=(self.width, self.height),
+                perfect=False,
+                entry_cell=(0, 0),
+                exit_cell=(self.width - 1, self.height - 1),
+                seed=self.seed,
+            )
+            maze_data = generator.maze
+            if (
+                isinstance(maze_data, list)
+                and len(maze_data) == self.height
+                and len(maze_data[0]) == self.width
+            ):
+                return [list(row) for row in maze_data]
+        except Exception as exc:
+            print(
+                f"[MAZE WARNING] External MazeGenerator failed ({exc}). "
+                "Using fallback corridor grid."
+            )
+
+        return self._create_fallback_grid()
+
+    def _create_fallback_grid(self) -> list[list[int]]:
+        """Create a safe open border grid if the external generator fails.
+
+        Returns:
+            Fallback 2D wall bitmask grid.
+        """
+        grid = [[0 for _ in range(self.width)] for _ in range(self.height)]
+        for x in range(self.width):
+            grid[0][x] |= WALL_NORTH
+            grid[self.height - 1][x] |= WALL_SOUTH
+        for y in range(self.height):
+            grid[y][0] |= WALL_WEST
+            grid[y][self.width - 1] |= WALL_EAST
+        return grid
+
+    def is_solid_block(self, x: int, y: int) -> bool:
+        """Check whether a cell is a completely closed block (the '42' logo).
+
+        Args:
+            x: Column index.
+            y: Row index.
+
+        Returns:
+            True if all 4 walls are closed (value 15) or out of bounds.
+        """
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            return True
+        return self.grid[y][x] == CLOSED_BLOCK
