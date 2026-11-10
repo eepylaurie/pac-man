@@ -1,6 +1,6 @@
 import pytest
 
-from src.entities import Entity
+from src.entities import Entity, Player
 
 
 @pytest.fixture
@@ -164,3 +164,136 @@ class TestResetToSpawn:
         entity.reset_to_spawn()
 
         assert entity.direction == (0, 0)
+
+
+class TestPlayerInitialization:
+    def test_default_lives(self) -> None:
+        player = Player(1, 2)
+
+        assert player.lives == 3
+
+    def test_custom_lives(self) -> None:
+        player = Player(1, 2, lives=5)
+
+        assert player.lives == 5
+
+    def test_initial_queued_direction(self) -> None:
+        player = Player(1, 2)
+
+        assert player.queued_direction == (0, 0)
+
+
+class TestSetDesiredDirection:
+    def test_valid_direction(self) -> None:
+        player = Player(1, 1)
+
+        player.set_desired_direction(0, -1)
+
+        assert player.queued_direction == (0, -1)
+
+    def test_all_valid_directions(self) -> None:
+        directions = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+
+        for dx, dy in directions:
+            player = Player(1, 1)
+            player.set_desired_direction(dx, dy)
+
+            assert player.queued_direction == (dx, dy)
+
+    def test_invalid_direction_preserves_queue(self) -> None:
+        player = Player(1, 1)
+        player.set_desired_direction(1, 0)
+
+        player.set_desired_direction(1, 1)
+
+        assert player.queued_direction == (1, 0)
+
+    def test_zero_direction_preserves_queue(self) -> None:
+        player = Player(1, 1)
+        player.set_desired_direction(1, 0)
+
+        player.set_desired_direction(0, 0)
+
+        assert player.queued_direction == (1, 0)
+
+
+class TestPlayerStep:
+    def test_moves_in_queued_direction(
+        self, open_grid: list[list[int]]
+    ) -> None:
+        player = Player(1, 1)
+        player.set_desired_direction(1, 0)
+
+        assert player.step(open_grid) is True
+        assert (player.x, player.y) == (2, 1)
+        assert player.direction == (1, 0)
+
+    def test_continues_current_direction_when_turn_blocked(
+        self, open_grid: list[list[int]]
+    ) -> None:
+        player = Player(1, 1)
+        player.direction = (1, 0)
+        player.set_desired_direction(0, -1)
+        open_grid[1][1] = 1
+
+        assert player.step(open_grid) is True
+        assert (player.x, player.y) == (2, 1)
+        assert player.direction == (1, 0)
+
+    def test_does_not_move_when_both_directions_blocked(
+        self, open_grid: list[list[int]]
+    ) -> None:
+        player = Player(1, 1)
+        player.direction = (1, 0)
+        player.set_desired_direction(0, -1)
+        open_grid[1][1] = 3
+
+        assert player.step(open_grid) is False
+        assert (player.x, player.y) == (1, 1)
+        assert player.direction == (1, 0)
+
+    def test_moves_straight_without_queued_direction(
+        self, open_grid: list[list[int]]
+    ) -> None:
+        player = Player(1, 1)
+        player.direction = (1, 0)
+
+        assert player.step(open_grid) is True
+        assert (player.x, player.y) == (2, 1)
+
+    def test_does_not_move_without_direction(
+        self, open_grid: list[list[int]]
+    ) -> None:
+        player = Player(1, 1)
+
+        assert player.step(open_grid) is False
+        assert (player.x, player.y) == (1, 1)
+        assert player.direction == (0, 0)
+
+
+class TestPlayerRespawn:
+    def test_resets_position(self) -> None:
+        player = Player(1, 2)
+        player.x = 2
+        player.y = 1
+
+        player.respawn()
+
+        assert (player.x, player.y) == (1, 2)
+
+    def test_resets_directions(self) -> None:
+        player = Player(1, 2)
+        player.direction = (1, 0)
+        player.queued_direction = (0, -1)
+
+        player.respawn()
+
+        assert player.direction == (0, 0)
+        assert player.queued_direction == (0, 0)
+
+    def test_preserves_lives(self) -> None:
+        player = Player(1, 2, lives=2)
+
+        player.respawn()
+
+        assert player.lives == 2
