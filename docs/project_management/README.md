@@ -6,8 +6,6 @@ This directory contains the documentation used to plan, organize and track the d
 
 | Document | Description |
 |---|---|
-| [Team Onboarding Guide](team_onboarding_guide.md) | A beginner-friendly introduction to the project, repository, documentation and first development tasks. |
-| [After Coding Checklist](after_coding_checklist.md) | A short checklist for testing, documenting, committing and sharing completed work. |
 | [Project Analysis](project_analysis.md) | Describes the project objectives, technology choices and planned architecture. |
 | [Timeline](timeline.md) | Defines the development schedule, milestones and planned tasks. |
 | [Team Organization](team_organization.md) | Describes team responsibilities and collaboration. |
