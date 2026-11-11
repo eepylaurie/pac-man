@@ -1,17 +1,6 @@
-# TODO: Move wall constants and direction mapping to maze_adapter.py
+"""Object-oriented entities (Entity base class and Player) for Pac-Man."""
 
-WALL_NORTH: int = 1
-WALL_EAST: int = 2
-WALL_SOUTH: int = 4
-WALL_WEST: int = 8
-CLOSED_BLOCK: int = 15
-
-DIRECTION_BITS: dict[tuple[int, int], int] = {
-    (0, -1): WALL_NORTH,
-    (1, 0): WALL_EAST,
-    (0, 1): WALL_SOUTH,
-    (-1, 0): WALL_WEST,
-}
+from src.maze_adapter import CLOSED_BLOCK, DIRECTION_BITS
 
 
 class Entity:
