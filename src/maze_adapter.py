@@ -1,9 +1,10 @@
 from collections import deque
+import random
 
 try:
-    from mazegenerator import MazeGenerator
+    from mazegenerator.mazegenerator import MazeGenerator
 except ImportError:
-    from mazegenerator.mazegenerator import MazeGenerator  # type: ignore[no-redef]
+    from mazegenerator import MazeGenerator  # type: ignore[no-redef]
 
 
 WALL_NORTH: int = 1
@@ -30,26 +31,30 @@ class MazeLevel:
         seed: int = 0,
         max_pacgums: int = 42,
     ) -> None:
-        """Generate a new maze using the assigned MazeGenerator package."""
+        """Generate a new maze using the assigned MazeGenerator package.
+
+        Args:
+            width: Number of columns in the maze.
+            height: Number of rows in the maze.
+            seed: Random seed (positive int for fixed seed, 0 for random).
+            max_pacgums: Target number of standard pacgums in the corridors.
+        """
         self.width: int = max(15, width)
         self.height: int = max(15, height)
         self.seed: int = seed
         self.max_pacgums: int = max(1, max_pacgums)
 
-        # build the physical walls
         self.grid: list[list[int]] = self._build_grid()
-
         self.player_spawn: tuple[int, int] = self._find_center_spawn()
-
         self.corners: list[tuple[int, int]] = [
             (0, 0),
             (self.width - 1, 0),
             (0, self.height - 1),
             (self.width - 1, self.height - 1),
         ]
-
         self.pacgums: set[tuple[int, int]] = set()
         self.super_pacgums: set[tuple[int, int]] = set()
+        self._populate_items()
 
     def _build_grid(self) -> list[list[int]]:
         """Invoke the external MazeGenerator with perfect=False safely.
@@ -158,3 +163,33 @@ class MazeLevel:
                     visited.add((nx, ny))
                     queue.append((nx, ny))
         return ordered
+
+    def _populate_items(self) -> None:
+        """Place 4 corner super-pacgums and corridor pacgums."""
+        reachable = self.get_reachable_cells()
+        reachable_set = set(reachable)
+
+        for corner in self.corners:
+            if corner in reachable_set:
+                self.super_pacgums.add(corner)
+
+        candidates = [
+            cell
+            for cell in reachable
+            if cell != self.player_spawn and cell not in self.super_pacgums
+        ]
+
+        rng = random.Random(self.seed if self.seed > 0 else 42)
+        if len(candidates) > self.max_pacgums:
+            chosen = rng.sample(candidates, self.max_pacgums)
+            self.pacgums = set(chosen)
+        else:
+            self.pacgums = set(candidates)
+
+    def remaining_pellets(self) -> int:
+        """Return the total number of remaining pacgums and super-pacgums.
+
+        Returns:
+            Count of uneaten pacgums + super-pacgums.
+        """
+        return len(self.pacgums) + len(self.super_pacgums)
