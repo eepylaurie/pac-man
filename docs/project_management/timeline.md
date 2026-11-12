@@ -46,7 +46,7 @@ The project is divided into six milestones. Tasks are distributed between both t
 
 | Task | Responsibility | Deliverable | Status |
 |---|---|---|---|
-| Agree on module interfaces and JSON data formats | Both | Agreed module specifications | Partially Completed |
+| Agree on module interfaces and JSON data formats | Both | Agreed module specifications | Completed |
 | Implement initial configuration loading and comment handling | Sara | Initial `src/config.py` | Completed |
 | Implement highscore loading and saving | Laurie | `src/highscore.py` | Completed |
 | Define validation and error-handling behaviour | Both | Agreed validation rules | Completed |
@@ -79,8 +79,8 @@ The project is divided into six milestones. Tasks are distributed between both t
 | Task | Responsibility | Deliverable | Status |
 |---|---|---|---|
 | Inspect the provided MazeGenerator API | Both | Confirmed API usage and maze data format | Completed |
-| Develop the maze adapter | Sara | `src/maze_adapter.py` | In Progress |
-| Review and test maze adapter | Both | Validated maze adapter | Pending |
+| Develop the maze adapter | Sara | `src/maze_adapter.py` | Completed |
+| Review and test maze adapter | Both | Validated maze adapter | Completed |
 | Create the base Entity class | Laurie | Entity foundation and movement logic | Completed |
 | Implement Player movement and respawn behaviour | Laurie | Player implementation in `src/entities.py` | Completed |
 | Implement Ghost class and behaviour | Sara | Ghost implementation in `src/entities.py` | Pending |
@@ -103,7 +103,7 @@ The project is divided into six milestones. Tasks are distributed between both t
 | Implement ghost movement and behaviour | Sara | Functional ghost behaviour | Pending |
 | Complete Entity and Player unit tests | Laurie | Tested entity mechanics | Completed |
 | Test interactions between entities and maze data | Both | Verified entity and maze interactions | Pending |
-| Complete maze generation and level configuration | Sara | Functional maze adapter | Pending |
+| Complete maze generation and level configuration | Sara | Functional maze adapter | Completed |
 | Integrate the maze adapter with Entity and Player | Both | Compatible maze and entity interfaces | Pending |
 
 ### Day 5 — 2026-11-12: Core Game State

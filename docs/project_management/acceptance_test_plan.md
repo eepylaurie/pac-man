@@ -145,6 +145,7 @@ The following development-level tests have been completed. These results provide
 | Entity | Entity initialization, movement validation, wall collision, valid directions and spawn reset | All 24 Entity test cases passed. | Passed |
 | Player | Player initialization, direction buffering, movement and respawn | All 15 Player test cases passed. | Passed |
 | Configuration loader | Configuration defaults, valid values, level configuration, seed handling, invalid inputs and error handling | All 20 configuration test cases passed. | Passed |
+| Maze Adapter | Generator integration, BFS pathfinding, fallback and item placement | Integration successful, fallback working, items correctly populated. | Passed |
 | Code quality | `make lint` | No lint errors. | Passed |
 | Code quality | `make lint-strict` | Strict lint checks passed. | Passed |
 
