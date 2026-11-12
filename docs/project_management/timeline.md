@@ -19,7 +19,7 @@ The project is divided into six milestones. Tasks are distributed between both t
 | Milestone | Description | Planned Period | Status |
 |---|---|---|---|
 | M1: Setup and Design | Repository setup, dependencies, project structure and technical design | 2026-11-07 | Completed |
-| M2: Data and Configuration | Configuration parser, highscore persistence and unit tests | 2026-11-08 – 2026-11-09 | Partially Completed |
+| M2: Data and Configuration | Configuration parser, highscore persistence and unit tests | 2026-11-08 – 2026-11-09 | Completed |
 | M3: Maze and Entities | Maze generation, entity classes, player movement and ghost behaviour | 2026-11-10 – 2026-11-11 | In Progress |
 | M4: Core Game Loop | Game state, scoring, lives, timers, collisions and level progression | 2026-11-12 – 2026-11-13 | Planned |
 | M5: Pygame Interface | Menus, game rendering, HUD, pause and end screens | 2026-11-14 – 2026-11-15 | Planned |
@@ -47,18 +47,25 @@ The project is divided into six milestones. Tasks are distributed between both t
 | Task | Responsibility | Deliverable | Status |
 |---|---|---|---|
 | Agree on module interfaces and JSON data formats | Both | Agreed module specifications | Partially Completed |
-| Implement configuration loading and comment handling | Sara | `src/config.py` | Not Started |
+| Implement initial configuration loading and comment handling | Sara | Initial `src/config.py` | Completed |
 | Implement highscore loading and saving | Laurie | `src/highscore.py` | Completed |
-| Define validation and error-handling behaviour | Both | Agreed validation rules | Partially Completed |
+| Define validation and error-handling behaviour | Both | Agreed validation rules | Completed |
 
 ### Day 2 — 2026-11-09: Data Modules and Unit Tests
 
 | Task | Responsibility | Deliverable | Status |
 |---|---|---|---|
-| Complete configuration validation and default handling | Sara | Validated configuration module | Not Started |
-| Complete highscore validation, sorting and name sanitization | Laurie | Completed highscore module | Completed |
-| Write unit tests for both modules | Both | Highscore tests completed; configuration tests pending | Partially Completed |
-| Review module interfaces and test edge cases | Both | Reviewed and tested modules | Partially Completed |
+| Review and complete configuration validation and default handling | Laurie | Reviewed and corrected configuration module | Completed |
+| Implement highscore validation, sorting and name sanitization | Laurie | Completed highscore module | Completed |
+| Write unit tests for both modules | Both | Highscore and configuration tests | Completed |
+| Review module interfaces and test edge cases | Both | Reviewed and tested modules | Completed |
+
+**Configuration implementation evidence:**
+
+- Original implementation by Sara.
+- Reviewed, corrected and tested by Laurie.
+- Configuration test suite: 20 tests passed.
+- Tests cover defaults, validation, level configuration, seed handling and error handling.
 
 **Highscore implementation evidence:**
 
@@ -72,7 +79,8 @@ The project is divided into six milestones. Tasks are distributed between both t
 | Task | Responsibility | Deliverable | Status |
 |---|---|---|---|
 | Inspect the provided MazeGenerator API | Both | Confirmed API usage and maze data format | Completed |
-| Implement the maze adapter | Sara | `src/maze_adapter.py` | Pending |
+| Develop the maze adapter | Sara | `src/maze_adapter.py` | In Progress |
+| Review and test maze adapter | Both | Validated maze adapter | Pending |
 | Create the base Entity class | Laurie | Entity foundation and movement logic | Completed |
 | Implement Player movement and respawn behaviour | Laurie | Player implementation in `src/entities.py` | Completed |
 | Implement Ghost class and behaviour | Sara | Ghost implementation in `src/entities.py` | Pending |
@@ -93,8 +101,9 @@ The project is divided into six milestones. Tasks are distributed between both t
 |---|---|---|---|
 | Implement player movement and wall collision checks | Laurie | Functional player movement | Completed |
 | Implement ghost movement and behaviour | Sara | Functional ghost behaviour | Pending |
-| Test entity interactions and movement restrictions | Both | Tested entity mechanics | Partially Completed |
-| Verify maze generation and level configuration | Sara | Working maze integration | Pending |
+| Complete Entity and Player unit tests | Laurie | Tested entity mechanics | Completed |
+| Test interactions between entities and maze data | Both | Verified entity and maze interactions | Pending |
+| Complete maze generation and level configuration | Sara | Functional maze adapter | Pending |
 | Integrate the maze adapter with Entity and Player | Both | Compatible maze and entity interfaces | Pending |
 
 ### Day 5 — 2026-11-12: Core Game State
@@ -162,7 +171,7 @@ A milestone is considered complete when its planned deliverables have been imple
 |---|---|
 | M1 | Project structure and development environment are ready |
 | M2 | Configuration and highscore modules work and pass their tests |
-| M3 | Maze generation and entity movement work correctly |
+| M3 | Maze generation, maze adapter integration and entity movement work correctly |
 | M4 | Core gameplay mechanics and level progression work |
 | M5 | All required game screens and user interactions are implemented |
 | M6 | The game passes acceptance testing and is packaged and documented |

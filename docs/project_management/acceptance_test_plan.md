@@ -10,6 +10,8 @@ Each test will have a defined expected result. The actual result and test status
 
 The tests will be performed throughout development and repeated during final acceptance testing to verify that the completed application works as expected.
 
+---
+
 ## 2. Functional Acceptance Tests
 
 The following tests will verify that the main game mechanics work correctly.
@@ -36,6 +38,8 @@ The following tests will verify that the main game mechanics work correctly.
 | F18 | Observe ghosts during normal gameplay | All four ghosts move autonomously and chase the player. |
 | F19 | Collect a super-pacgum and observe the ghosts | Ghosts flee from the player while they are edible. |
 
+---
+
 ## 3. User Interface Acceptance Tests
 
 The following tests will verify that all required screens and interface elements are available and functional.
@@ -53,6 +57,8 @@ The following tests will verify that all required screens and interface elements
 | UI09 | Reach the game-over state | The game-over screen displays the final score and allows the player to enter a name. |
 | UI10 | Complete all levels | The victory screen displays a congratulatory message, the final score and a name-entry option. |
 | UI11 | Exit the application | The application closes correctly. |
+
+---
 
 ## 4. Configuration and Data Acceptance Tests
 
@@ -79,6 +85,8 @@ The following tests will verify that configuration files and highscore data are 
 | CD17 | Attempt to add a score using an invalid player name | The entry is rejected and is not saved. |
 | CD18 | Load a highscore file containing invalid score types | Invalid entries are skipped without causing an unexpected crash. |
 
+---
+
 ## 5. Technical and Integration Acceptance Tests
 
 The following tests will verify the technical requirements and the integration of the application's components.
@@ -96,6 +104,8 @@ The following tests will verify the technical requirements and the integration o
 | TI09 | Test integration between modules | Configuration, maze generation, entities, game state and user interface work together correctly. |
 | TI10 | Run the application with an unexpected file or resource error | The error is handled appropriately without an unhandled crash. |
 
+---
+
 ## 6. Cheat Mode and Packaging Acceptance Tests
 
 The following tests will verify that the cheat mode supports project evaluation and that the completed game can be packaged and distributed correctly.
@@ -111,6 +121,8 @@ The following tests will verify that the cheat mode supports project evaluation 
 | CP07 | Inspect the packaged game | Required dependencies, configuration options, launch instructions and basic controls are included. |
 | CP08 | Inspect the project repository | The complete source code and packaging script or specification are present. |
 | CP09 | Upload the game to a public gaming platform | The game is available as a free, unlisted or private build for evaluation. |
+
+---
 
 ## 7. Test Results and Acceptance Criteria
 
@@ -129,9 +141,10 @@ The following development-level tests have been completed. These results provide
 
 | Component | Verification | Actual Result | Status |
 |---|---|---|---|
-| Highscore manager | Highscore unit tests | All tests passed. | Passed |
+| Highscore manager | Highscore unit tests | All 42 tests passed. | Passed |
 | Entity | Entity initialization, movement validation, wall collision, valid directions and spawn reset | All 24 Entity test cases passed. | Passed |
 | Player | Player initialization, direction buffering, movement and respawn | All 15 Player test cases passed. | Passed |
+| Configuration loader | Configuration defaults, valid values, level configuration, seed handling, invalid inputs and error handling | All 20 configuration test cases passed. | Passed |
 | Code quality | `make lint` | No lint errors. | Passed |
 | Code quality | `make lint-strict` | Strict lint checks passed. | Passed |
 
@@ -143,5 +156,4 @@ Individual acceptance test results will be recorded using the following format:
 
 | Test ID | Actual Result | Status | Notes |
 |---|---|---|---|
-| | | Not tested | |
-
+| | | Not tested | | |
