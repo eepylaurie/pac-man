@@ -1,7 +1,9 @@
+from collections import deque
+
 try:
-    from mazegenerator.mazegenerator import MazeGenerator
+    from mazegenerator import MazeGenerator
 except ImportError:
-    from mazegenerator import MazeGenerator  # type: ignore[no-redef]
+    from mazegenerator.mazegenerator import MazeGenerator  # type: ignore[no-redef]
 
 
 WALL_NORTH: int = 1
@@ -37,10 +39,7 @@ class MazeLevel:
         # build the physical walls
         self.grid: list[list[int]] = self._build_grid()
 
-        self.player_spawn: tuple[int, int] = (
-            self.width // 2,
-            self.height // 2,
-        )
+        self.player_spawn: tuple[int, int] = self._find_center_spawn()
 
         self.corners: list[tuple[int, int]] = [
             (0, 0),
@@ -109,3 +108,53 @@ class MazeLevel:
         if not (0 <= x < self.width and 0 <= y < self.height):
             return True
         return self.grid[y][x] == CLOSED_BLOCK
+
+    def _find_center_spawn(self) -> tuple[int, int]:
+        """Find the middle cell of the maze (or nearest open corridor).
+
+        Returns:
+            Tuple (x, y) for the player's starting coordinates.
+        """
+        cx = self.width // 2
+        cy = self.height // 2
+        if not self.is_solid_block(cx, cy):
+            return (cx, cy)
+
+        for radius in range(1, max(self.width, self.height)):
+            for dy in range(-radius, radius + 1):
+                for dx in range(-radius, radius + 1):
+                    nx, ny = cx + dx, cy + dy
+                    if (
+                        0 <= nx < self.width
+                        and 0 <= ny < self.height
+                        and not self.is_solid_block(nx, ny)
+                    ):
+                        return (nx, ny)
+        return (0, 0)
+
+    def get_reachable_cells(self) -> list[tuple[int, int]]:
+        """Find all corridor cells reachable from the player's spawn via BFS.
+
+        Returns:
+            List of reachable (x, y) coordinates.
+        """
+        visited: set[tuple[int, int]] = {self.player_spawn}
+        queue: deque[tuple[int, int]] = deque([self.player_spawn])
+        ordered: list[tuple[int, int]] = []
+
+        while queue:
+            x, y = queue.popleft()
+            ordered.append((x, y))
+            cell_mask = self.grid[y][x]
+            for (dx, dy), bit in DIRECTION_BITS.items():
+                nx, ny = x + dx, y + dy
+                if (
+                    (cell_mask & bit) == 0
+                    and 0 <= nx < self.width
+                    and 0 <= ny < self.height
+                    and (nx, ny) not in visited
+                    and not self.is_solid_block(nx, ny)
+                ):
+                    visited.add((nx, ny))
+                    queue.append((nx, ny))
+        return ordered
