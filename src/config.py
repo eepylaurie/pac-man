@@ -208,13 +208,17 @@ def load_config(filepath: str) -> GameConfig:
         for k in lvl_data:
             if k not in LEVEL_KNOWN_KEYS:
                 print(
-                    f"[CONFIG WARNING] Ignoring unknown key '{k}' in level {i}."
+                    f"[CONFIG WARNING] Ignoring unknown key '{k}' "
+                    f"in level {i}."
                 )
 
-        default_seed = 42 if i == 0 else 0
         w = _clamp_int(lvl_data, "width", 19, 15, 35)
         h = _clamp_int(lvl_data, "height", 19, 15, 35)
-        s = _clamp_int(lvl_data, "seed", default_seed, 0, 999999)
+
+        if i == 0:
+            s = 42
+        else:
+            s = _clamp_int(lvl_data, "seed", 0, 0, 999999)
 
         levels.append(LevelConfig(width=w, height=h, seed=s))
 
