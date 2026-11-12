@@ -136,6 +136,10 @@ def load_config(filepath: str) -> GameConfig:
         raise ValueError(
             f"Unable to read configuration file '{filepath}': {exc}"
         ) from exc
+    except UnicodeDecodeError as exc:
+        raise ValueError(
+            f"Configuration file '{filepath}' is not valid UTF-8."
+        ) from exc
 
     cleaned = strip_json_comments(raw_content)
     try:
