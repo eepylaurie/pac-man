@@ -1,12 +1,21 @@
 {
     "highscore_filename": "highscores.json",
-    "width": 19,
-    "height": 19,
     "lives": 3,
     "pacgum": 42,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
-    "seed": 42,
-    "level_max_time": 90
+    "level_max_time": 90,
+    "levels": [
+        { "width": 19, "height": 19, "seed": 42 },
+        { "width": 19, "height": 19, "seed": 0 },
+        { "width": 21, "height": 21, "seed": 0 },
+        { "width": 21, "height": 21, "seed": 0 },
+        { "width": 23, "height": 23, "seed": 0 },
+        { "width": 23, "height": 23, "seed": 0 },
+        { "width": 25, "height": 25, "seed": 0 },
+        { "width": 25, "height": 25, "seed": 0 },
+        { "width": 27, "height": 27, "seed": 0 },
+        { "width": 27, "height": 27, "seed": 0 }
+    ]
 }

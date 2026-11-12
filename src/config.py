@@ -8,10 +8,11 @@ from typing import Any
 
 @dataclass
 class LevelConfig:
-    """Dimensions for a single maze level."""
+    """Dimensions and seed for a single maze level."""
 
     width: int = 19
     height: int = 19
+    seed: int = 0
 
 
 @dataclass
@@ -19,31 +20,30 @@ class GameConfig:
     """Validated configuration parameters for the game."""
 
     highscore_filename: str = "highscores.json"
-    width: int = 19
-    height: int = 19
     lives: int = 3
     pacgum: int = 42
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
-    seed: int = 42
     level_max_time: int = 90
     levels: list[LevelConfig] = field(default_factory=list)
 
 
 KNOWN_KEYS: set[str] = {
     "highscore_filename",
-    "level",
     "levels",
-    "width",
-    "height",
     "lives",
     "pacgum",
     "points_per_pacgum",
     "points_per_super_pacgum",
     "points_per_ghost",
-    "seed",
     "level_max_time",
+}
+
+LEVEL_KNOWN_KEYS: set[str] = {
+    "width",
+    "height",
+    "seed",
 }
 
 
@@ -166,28 +166,61 @@ def load_config(filepath: str) -> GameConfig:
         )
         highscore_file = "highscores.json"
 
-    width = _clamp_int(parsed, "width", 19, 15, 35)
-    height = _clamp_int(parsed, "height", 19, 15, 35)
     lives = _clamp_int(parsed, "lives", 3, 1, 99)
     pacgum = _clamp_int(parsed, "pacgum", 42, 1, 500)
     pts_pacgum = _clamp_int(parsed, "points_per_pacgum", 10, 1, 10000)
     pts_super = _clamp_int(parsed, "points_per_super_pacgum", 50, 1, 10000)
     pts_ghost = _clamp_int(parsed, "points_per_ghost", 200, 1, 10000)
-    seed = _clamp_int(parsed, "seed", 42, 1, 999999)
     max_time = _clamp_int(parsed, "level_max_time", 90, 10, 600)
 
-    levels = [LevelConfig(width=width, height=height) for _ in range(10)]
+    raw_levels = parsed.get("levels", [])
+    if not isinstance(raw_levels, list) or len(raw_levels) == 0:
+        print(
+            "[CONFIG WARNING] 'levels' is missing or invalid. "
+            "Generating 10 default levels."
+        )
+        raw_levels = [
+            {"width": 19, "height": 19, "seed": 42 if i == 0 else 0}
+            for i in range(10)
+        ]
+
+    if len(raw_levels) < 10:
+        print(
+            "[CONFIG WARNING] Less than 10 levels provided. "
+            "Padding to 10 levels."
+        )
+        while len(raw_levels) < 10:
+            raw_levels.append({"width": 19, "height": 19, "seed": 0})
+
+    levels: list[LevelConfig] = []
+    for i, lvl_data in enumerate(raw_levels):
+        if not isinstance(lvl_data, dict):
+            print(
+                f"[CONFIG WARNING] Level {i} is not an object. "
+                "Using defaults."
+            )
+            lvl_data = {}
+
+        for k in lvl_data:
+            if k not in LEVEL_KNOWN_KEYS:
+                print(
+                    f"[CONFIG WARNING] Ignoring unknown key '{k}' in level {i}."
+                )
+
+        default_seed = 42 if i == 0 else 0
+        w = _clamp_int(lvl_data, "width", 19, 15, 35)
+        h = _clamp_int(lvl_data, "height", 19, 15, 35)
+        s = _clamp_int(lvl_data, "seed", default_seed, 0, 999999)
+
+        levels.append(LevelConfig(width=w, height=h, seed=s))
 
     return GameConfig(
         highscore_filename=highscore_file.strip(),
-        width=width,
-        height=height,
         lives=lives,
         pacgum=pacgum,
         points_per_pacgum=pts_pacgum,
         points_per_super_pacgum=pts_super,
         points_per_ghost=pts_ghost,
-        seed=seed,
         level_max_time=max_time,
         levels=levels,
     )
