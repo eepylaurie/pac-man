@@ -1,5 +1,6 @@
 """Object-oriented entities (Entity base class and Player) for Pac-Man."""
 
+import random
 from src.maze_adapter import CLOSED_BLOCK, DIRECTION_BITS
 
 
@@ -20,7 +21,12 @@ class Entity:
         self.y: int = start_y
         self.direction: tuple[int, int] = (0, 0)
 
-    def can_move(self, grid: list[list[int]], dx: int, dy: int) -> bool:
+    def can_move(
+        self,
+        grid: list[list[int]],
+        dx: int,
+        dy: int,
+    ) -> bool:
         """Check whether moving by (dx, dy) is allowed without crossing walls.
 
         This method implements the shared 'do not cross walls' rule inherited
@@ -54,7 +60,12 @@ class Entity:
 
         return True
 
-    def move_if_valid(self, grid: list[list[int]], dx: int, dy: int) -> bool:
+    def move_if_valid(
+        self,
+        grid: list[list[int]],
+        dx: int,
+        dy: int,
+    ) -> bool:
         """Move the entity by (dx, dy) if no wall blocks the path.
 
         Args:
@@ -73,7 +84,8 @@ class Entity:
         return False
 
     def get_valid_directions(
-        self, grid: list[list[int]]
+        self,
+        grid: list[list[int]],
     ) -> list[tuple[int, int]]:
         """Return all cardinal directions (dx, dy) not blocked by a wall.
 
@@ -145,3 +157,117 @@ class Player(Entity):
         life."""
         self.reset_to_spawn()
         self.queued_direction = (0, 0)
+
+
+class Ghost(Entity):
+    """Autonomous ghost entity that chases Pac-Man or flees when edible."""
+
+    def __init__(
+        self,
+        start_x: int,
+        start_y: int,
+        name: str,
+        color: tuple[int, int, int],
+    ) -> None:
+        """Initialize a ghost in one of the four corners of the maze.
+
+        Args:
+            start_x: Corner column index.
+            start_y: Corner row index.
+            name: Ghost identifier (e.g. Blinky, Pinky, Inky, Clyde).
+            color: RGB color tuple for rendering.
+        """
+        super().__init__(start_x, start_y)
+        self.name: str = name
+        self.color: tuple[int, int, int] = color
+        self.edible_timer: float = 0.0
+        self.respawn_timer: float = 0.0
+
+    @property
+    def is_edible(self) -> bool:
+        """Return True if the ghost can currently be eaten by the player."""
+        return self.edible_timer > 0.0 and self.respawn_timer <= 0.0
+
+    @property
+    def is_waiting_respawn(self) -> bool:
+        """Return True if the ghost was eaten and is waiting to respawn."""
+        return self.respawn_timer > 0.0
+
+    def make_edible(self, duration: float = 8.0) -> None:
+        """Make the ghost vulnerable for the specified duration in seconds.
+
+        Args:
+            duration: Edible duration in seconds.
+        """
+        if not self.is_waiting_respawn:
+            self.edible_timer = max(self.edible_timer, duration)
+
+    def mark_eaten(self, respawn_delay: float = 5.0) -> None:
+        """Send the eaten ghost back to its corner for a cooldown period.
+
+        Args:
+            respawn_delay: Seconds before the ghost becomes active again.
+        """
+        self.reset_to_spawn()
+        self.edible_timer = 0.0
+        self.respawn_timer = respawn_delay
+
+    def update_timers(self, dt: float) -> None:
+        """Advance edible and respawn timers by elapsed seconds.
+
+        Args:
+            dt: Elapsed time in seconds.
+        """
+        if self.respawn_timer > 0.0:
+            self.respawn_timer = max(0.0, self.respawn_timer - dt)
+        if self.edible_timer > 0.0:
+            self.edible_timer = max(0.0, self.edible_timer - dt)
+
+    def step_ai(
+        self,
+        grid: list[list[int]],
+        target_x: int,
+        target_y: int,
+    ) -> bool:
+        """Move one step autonomously: chase when normal, flee when edible.
+
+        Args:
+            grid: 2D maze wall bitmask grid.
+            target_x: Player column index.
+            target_y: Player row index.
+
+        Returns:
+            True if the ghost moved, False otherwise.
+        """
+        if self.is_waiting_respawn:
+            return False
+
+        valid_moves = self.get_valid_directions(grid)
+        if not valid_moves:
+            return False
+
+        opposite = (-self.direction[0], -self.direction[1])
+        forward_moves = [m for m in valid_moves if m != opposite]
+        candidates = forward_moves if forward_moves else valid_moves
+
+        if self.is_edible:
+            chosen = max(
+                candidates,
+                key=lambda mv: (
+                    abs((self.x + mv[0]) - target_x)
+                    + abs((self.y + mv[1]) - target_y)
+                ),
+            )
+        else:
+            if len(candidates) > 1 and random.random() < 0.25:
+                chosen = random.choice(candidates)
+            else:
+                chosen = min(
+                    candidates,
+                    key=lambda mv: (
+                        abs((self.x + mv[0]) - target_x)
+                        + abs((self.y + mv[1]) - target_y)
+                    ),
+                )
+
+        return self.move_if_valid(grid, chosen[0], chosen[1])
