@@ -1,0 +1,188 @@
+from unittest.mock import Mock
+
+from src.maze_adapter import (
+    CLOSED_BLOCK,
+    WALL_EAST,
+    WALL_NORTH,
+    WALL_SOUTH,
+    WALL_WEST,
+    MazeLevel,
+)
+
+
+class TestMazeLevelInitialization:
+    def test_default_initialization(self):
+        level = MazeLevel()
+
+        assert level.width == 19
+        assert level.height == 19
+        assert level.seed == 0
+        assert level.max_pacgums == 42
+
+    def test_custom_initialization(self):
+        level = MazeLevel(
+            width=21,
+            height=23,
+            seed=42,
+            max_pacgums=50,
+        )
+
+        assert level.width == 21
+        assert level.height == 23
+        assert level.seed == 42
+        assert level.max_pacgums == 50
+
+    def test_minimum_dimensions(self):
+        level = MazeLevel(width=10, height=12)
+
+        assert level.width == 15
+        assert level.height == 15
+
+    def test_minimum_pacgum_count(self):
+        level = MazeLevel(max_pacgums=0)
+
+        assert level.max_pacgums == 1
+
+    def test_grid_has_correct_dimensions(self):
+        level = MazeLevel(width=19, height=21)
+
+        assert len(level.grid) == 21
+        assert all(len(row) == 19 for row in level.grid)
+
+    def test_grid_contains_valid_wall_values(self):
+        level = MazeLevel()
+
+        for row in level.grid:
+            for cell in row:
+                assert isinstance(cell, int)
+                assert not isinstance(cell, bool)
+                assert 0 <= cell <= CLOSED_BLOCK
+
+
+class TestMazeGeneration:
+    def test_generator_receives_correct_arguments(self, monkeypatch):
+        fake_maze = [[0] * 19 for _ in range(19)]
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        generator_class = Mock(return_value=fake_generator)
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            generator_class,
+        )
+
+        MazeLevel(width=19, height=19, seed=42)
+
+        generator_class.assert_called_once_with(
+            size=(19, 19),
+            perfect=False,
+            entry_cell=(0, 0),
+            exit_cell=(18, 18),
+            seed=42,
+        )
+
+    def test_generator_output_is_copied(self, monkeypatch):
+        fake_maze = [[0] * 19 for _ in range(19)]
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert level.grid == fake_maze
+        assert level.grid is not fake_maze
+        assert level.grid[0] is not fake_maze[0]
+
+    def test_generator_failure_uses_fallback(self, monkeypatch):
+        generator_class = Mock(side_effect=RuntimeError("Generation failed"))
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            generator_class,
+        )
+
+        level = MazeLevel()
+
+        assert len(level.grid) == 19
+        assert all(len(row) == 19 for row in level.grid)
+
+        # Fallback grid has closed outer boundaries.
+        assert level.grid[0][0] & WALL_NORTH
+        assert level.grid[0][0] & WALL_WEST
+        assert level.grid[-1][-1] & WALL_SOUTH
+        assert level.grid[-1][-1] & WALL_EAST
+
+
+class TestPlayerSpawn:
+    def test_player_spawn_is_inside_grid(self):
+        level = MazeLevel()
+
+        x, y = level.player_spawn
+
+        assert 0 <= x < level.width
+        assert 0 <= y < level.height
+
+    def test_player_spawn_is_not_solid(self):
+        level = MazeLevel()
+
+        x, y = level.player_spawn
+
+        assert not level.is_solid_block(x, y)
+
+    def test_player_spawn_is_center_when_center_is_open(self, monkeypatch):
+        fake_maze = [[0] * 19 for _ in range(19)]
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert level.player_spawn == (9, 9)
+
+
+class TestReachableCells:
+    def test_returns_player_spawn(self):
+        level = MazeLevel()
+
+        reachable = level.get_reachable_cells()
+
+        assert level.player_spawn in reachable
+
+    def test_does_not_return_duplicate_cells(self):
+        level = MazeLevel()
+
+        reachable = level.get_reachable_cells()
+
+        assert len(reachable) == len(set(reachable))
+
+    def test_does_not_include_solid_blocks(self):
+        level = MazeLevel()
+
+        reachable = level.get_reachable_cells()
+
+        for x, y in reachable:
+            assert not level.is_solid_block(x, y)
+
+    def test_finds_all_cells_in_open_grid(self, monkeypatch):
+        fake_maze = [[0] * 19 for _ in range(19)]
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        reachable = level.get_reachable_cells()
+
+        assert len(reachable) == 19 * 19
