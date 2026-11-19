@@ -197,7 +197,11 @@ class MazeLevel:
             if cell != self.player_spawn and cell not in self.super_pacgums
         ]
 
-        rng = random.Random(self.seed if self.seed > 0 else 42)
+        if self.seed == 0:
+            rng = random.Random()
+        else:
+            rng = random.Random(self.seed)
+
         if len(candidates) > self.max_pacgums:
             chosen = rng.sample(candidates, self.max_pacgums)
             self.pacgums = set(chosen)
