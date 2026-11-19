@@ -4,7 +4,7 @@ import random
 try:
     from mazegenerator.mazegenerator import MazeGenerator
 except ImportError:
-    from mazegenerator import MazeGenerator  # type: ignore[no-redef]
+    from mazegenerator import MazeGenerator
 
 
 WALL_NORTH: int = 1
@@ -147,21 +147,39 @@ class MazeLevel:
         queue: deque[tuple[int, int]] = deque([self.player_spawn])
         ordered: list[tuple[int, int]] = []
 
+        opposite_bits = {
+            WALL_NORTH: WALL_SOUTH,
+            WALL_EAST: WALL_WEST,
+            WALL_SOUTH: WALL_NORTH,
+            WALL_WEST: WALL_EAST,
+        }
+
         while queue:
             x, y = queue.popleft()
             ordered.append((x, y))
             cell_mask = self.grid[y][x]
+
             for (dx, dy), bit in DIRECTION_BITS.items():
                 nx, ny = x + dx, y + dy
-                if (
-                    (cell_mask & bit) == 0
-                    and 0 <= nx < self.width
-                    and 0 <= ny < self.height
-                    and (nx, ny) not in visited
-                    and not self.is_solid_block(nx, ny)
-                ):
-                    visited.add((nx, ny))
-                    queue.append((nx, ny))
+
+                if not (0 <= nx < self.width and 0 <= ny < self.height):
+                    continue
+
+                neighbor = (nx, ny)
+                neighbor_mask = self.grid[ny][nx]
+
+                if neighbor in visited or self.is_solid_block(nx, ny):
+                    continue
+
+                if cell_mask & bit:
+                    continue
+
+                if neighbor_mask & opposite_bits[bit]:
+                    continue
+
+                visited.add((nx, ny))
+                queue.append((nx, ny))
+
         return ordered
 
     def _populate_items(self) -> None:
