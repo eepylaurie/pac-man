@@ -248,3 +248,69 @@ class TestReachableCells:
 
         assert (9, 9) in reachable
         assert (10, 9) not in reachable
+
+
+class TestPelletPlacement:
+    def test_places_exactly_four_super_pacgums(self) -> None:
+        level = MazeLevel()
+
+        assert len(level.super_pacgums) == 4
+
+    def test_places_super_pacgums_in_all_four_corners(self) -> None:
+        level = MazeLevel()
+
+        assert level.super_pacgums == set(level.corners)
+
+    def test_super_pacgums_are_reachable(self) -> None:
+        level = MazeLevel()
+
+        reachable = set(level.get_reachable_cells())
+
+        assert level.super_pacgums.issubset(reachable)
+
+    def test_regular_pacgums_do_not_overlap_super_pacgums(self) -> None:
+        level = MazeLevel()
+
+        assert level.pacgums.isdisjoint(level.super_pacgums)
+
+    def test_no_pellets_are_placed_on_player_spawn(self) -> None:
+        level = MazeLevel()
+
+        assert level.player_spawn not in level.pacgums
+        assert level.player_spawn not in level.super_pacgums
+
+    def test_regular_pacgum_count_does_not_exceed_maximum(self) -> None:
+        level = MazeLevel(max_pacgums=10)
+
+        assert len(level.pacgums) <= 10
+
+    def test_pellet_placement_is_deterministic_with_fixed_seed(self) -> None:
+        first = MazeLevel(seed=42)
+        second = MazeLevel(seed=42)
+
+        assert first.pacgums == second.pacgums
+        assert first.super_pacgums == second.super_pacgums
+
+    def test_remaining_pellets_counts_both_types(self) -> None:
+        level = MazeLevel()
+
+        expected = len(level.pacgums) + len(level.super_pacgums)
+
+        assert level.remaining_pellets() == expected
+
+    def test_zero_seed_uses_unseeded_random_generator(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        random_instance = Mock()
+        random_instance.sample.return_value = []
+
+        random_class = Mock(return_value=random_instance)
+
+        monkeypatch.setattr(
+            "src.maze_adapter.random.Random",
+            random_class,
+        )
+
+        MazeLevel(seed=0)
+
+        random_class.assert_called_once_with()
