@@ -141,3 +141,95 @@ class TestLevelProgression:
 
         for ghost, corner in zip(session.ghosts, session.maze.corners):
             assert (ghost.x, ghost.y) == corner
+
+
+class TestPelletCollection:
+    def test_collecting_pacgum_awards_configured_points(self) -> None:
+        config = GameConfig(points_per_pacgum=25)
+        session = GameSession(config)
+
+        pos = (session.player.x, session.player.y)
+        other = next(
+            cell for cell in session.maze.get_reachable_cells() if cell != pos
+        )
+
+        session.maze.pacgums = {pos, other}
+        session.maze.super_pacgums = set()
+
+        session._check_pellets()
+
+        assert session.score == 25
+
+    def test_collecting_pacgum_removes_it_from_maze(self) -> None:
+        session = GameSession(GameConfig())
+
+        pos = (session.player.x, session.player.y)
+        other = next(
+            cell for cell in session.maze.get_reachable_cells() if cell != pos
+        )
+
+        session.maze.pacgums = {pos, other}
+        session.maze.super_pacgums = set()
+
+        session._check_pellets()
+
+        assert pos not in session.maze.pacgums
+
+    def test_collecting_super_pacgum_awards_configured_points(self) -> None:
+        config = GameConfig(points_per_super_pacgum=75)
+        session = GameSession(config)
+
+        pos = (session.player.x, session.player.y)
+        other = next(
+            cell for cell in session.maze.get_reachable_cells() if cell != pos
+        )
+
+        session.maze.pacgums = {other}
+        session.maze.super_pacgums = {pos}
+
+        session._check_pellets()
+
+        assert session.score == 75
+        assert pos not in session.maze.super_pacgums
+
+    def test_super_pacgum_makes_all_ghosts_edible(self) -> None:
+        session = GameSession(GameConfig())
+
+        pos = (session.player.x, session.player.y)
+        other = next(
+            cell for cell in session.maze.get_reachable_cells() if cell != pos
+        )
+
+        session.maze.pacgums = {other}
+        session.maze.super_pacgums = {pos}
+
+        session._check_pellets()
+
+        assert all(ghost.is_edible for ghost in session.ghosts)
+
+    def test_collecting_last_pellet_advances_level(self) -> None:
+        session = GameSession(GameConfig())
+
+        pos = (session.player.x, session.player.y)
+        session.maze.pacgums = {pos}
+        session.maze.super_pacgums = set()
+
+        session._check_pellets()
+
+        assert session.current_level_index == 1
+
+    def test_collecting_pacgum_does_not_award_points_twice(self) -> None:
+        session = GameSession(GameConfig())
+
+        pos = (session.player.x, session.player.y)
+        other = next(
+            cell for cell in session.maze.get_reachable_cells() if cell != pos
+        )
+
+        session.maze.pacgums = {pos, other}
+        session.maze.super_pacgums = set()
+
+        session._check_pellets()
+        session._check_pellets()
+
+        assert session.score == session.config.points_per_pacgum
