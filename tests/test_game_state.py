@@ -62,3 +62,82 @@ class TestGameSessionInitialization:
         actual_names = [ghost.name for ghost in session.ghosts]
 
         assert actual_names == expected_names
+
+
+class TestLevelProgression:
+    def test_first_level_uses_configured_seed(self) -> None:
+        config = GameConfig(
+            levels=[
+                LevelConfig(width=17, height=19, seed=42),
+            ]
+        )
+
+        session = GameSession(config)
+
+        assert session.maze.seed == 42
+
+    def test_next_level_uses_its_configured_dimensions(self) -> None:
+        config = GameConfig(
+            levels=[
+                LevelConfig(width=19, height=19, seed=42),
+                LevelConfig(width=21, height=17, seed=123),
+            ]
+        )
+
+        session = GameSession(config)
+        session.start_level(1)
+
+        assert session.maze.width == 21
+        assert session.maze.height == 17
+        assert session.maze.seed == 123
+
+    def test_unconfigured_level_uses_default_dimensions(self) -> None:
+        config = GameConfig(
+            levels=[
+                LevelConfig(width=19, height=19, seed=42),
+            ]
+        )
+
+        session = GameSession(config)
+        session.start_level(1)
+
+        assert session.maze.width == 19
+        assert session.maze.height == 19
+        assert session.maze.seed == 0
+
+    def test_start_level_resets_timers_and_accumulators(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.level_time_left = 25.0
+        session.player_move_accum = 0.1
+        session.ghost_move_accum = 0.2
+
+        session.start_level(1)
+
+        assert session.level_time_left == 90.0
+        assert session.player_move_accum == 0.0
+        assert session.ghost_move_accum == 0.0
+
+    def test_start_level_preserves_score_and_lives(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.score = 500
+        session.player.lives = 2
+
+        session.start_level(1)
+
+        assert session.score == 500
+        assert session.player.lives == 2
+
+    def test_start_level_resets_ghosts(self) -> None:
+        session = GameSession(GameConfig())
+
+        old_ghosts = session.ghosts
+
+        session.start_level(1)
+
+        assert len(session.ghosts) == 4
+        assert session.ghosts is not old_ghosts
+
+        for ghost, corner in zip(session.ghosts, session.maze.corners):
+            assert (ghost.x, ghost.y) == corner
