@@ -60,6 +60,14 @@ class TestMazeLevelInitialization:
                 assert not isinstance(cell, bool)
                 assert 0 <= cell <= CLOSED_BLOCK
 
+    def test_out_of_bounds_cells_are_solid(self) -> None:
+        level = MazeLevel()
+
+        assert level.is_solid_block(-1, 0)
+        assert level.is_solid_block(0, -1)
+        assert level.is_solid_block(level.width, 0)
+        assert level.is_solid_block(0, level.height)
+
 
 class TestMazeGeneration:
     def test_generator_receives_correct_arguments(
@@ -124,6 +132,25 @@ class TestMazeGeneration:
         assert level.grid[-1][-1] & WALL_SOUTH
         assert level.grid[-1][-1] & WALL_EAST
 
+    def test_invalid_generator_dimensions_use_fallback(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        fake_generator = Mock()
+        fake_generator.maze = [[0] * 10 for _ in range(10)]
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert len(level.grid) == 19
+        assert all(len(row) == 19 for row in level.grid)
+        assert level.grid[0][0] & WALL_NORTH
+        assert level.grid[0][0] & WALL_WEST
+
 
 class TestPlayerSpawn:
     def test_player_spawn_is_inside_grid(self) -> None:
@@ -156,6 +183,26 @@ class TestPlayerSpawn:
         level = MazeLevel()
 
         assert level.player_spawn == (9, 9)
+
+    def test_player_spawn_uses_nearest_open_cell(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        fake_maze = [[CLOSED_BLOCK] * 19 for _ in range(19)]
+        fake_maze[9][9] = CLOSED_BLOCK
+        fake_maze[8][8] = 0
+
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert level.player_spawn == (8, 8)
 
 
 class TestReachableCells:
@@ -314,3 +361,23 @@ class TestPelletPlacement:
         MazeLevel(seed=0)
 
         random_class.assert_called_once_with()
+
+    def test_no_regular_pacgums_when_only_spawn_is_reachable(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        fake_maze = [[CLOSED_BLOCK] * 19 for _ in range(19)]
+        fake_maze[9][9] = 0
+
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert level.pacgums == set()
+        assert level.remaining_pellets() == 0
