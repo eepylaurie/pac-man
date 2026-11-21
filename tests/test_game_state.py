@@ -233,3 +233,106 @@ class TestPelletCollection:
         session._check_pellets()
 
         assert session.score == session.config.points_per_pacgum
+
+
+class TestGhostCollisions:
+    def test_normal_ghost_collision_deducts_one_life(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        initial_lives = session.player.lives
+
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert session.player.lives == initial_lives - 1
+
+    def test_player_respawns_at_original_position(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+
+        spawn = (session.player.spawn_x, session.player.spawn_y)
+
+        session.player.x += 1
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert (session.player.x, session.player.y) == spawn
+
+    def test_ghosts_reset_after_player_loses_life(self) -> None:
+        session = GameSession(GameConfig())
+        triggering_ghost = session.ghosts[0]
+
+        for ghost in session.ghosts:
+            ghost.x += 1
+            ghost.y += 1
+
+        triggering_ghost.x = session.player.x
+        triggering_ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        for ghost in session.ghosts:
+            assert (ghost.x, ghost.y) == (
+                ghost.spawn_x,
+                ghost.spawn_y,
+            )
+            assert ghost.edible_timer == 0.0
+            assert ghost.respawn_timer == 0.0
+
+    def test_edible_ghost_collision_awards_points(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        initial_score = session.score
+        initial_lives = session.player.lives
+
+        ghost.make_edible(8.0)
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert session.score == (
+            initial_score + session.config.points_per_ghost
+        )
+        assert session.player.lives == initial_lives
+
+    def test_eaten_ghost_enters_respawn_waiting_state(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+
+        ghost.make_edible(8.0)
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert ghost.is_waiting_respawn is True
+
+    def test_losing_final_life_triggers_game_over(self) -> None:
+        session = GameSession(GameConfig(lives=1))
+        ghost = session.ghosts[0]
+
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert session.player.lives == 0
+        assert session.is_game_over is True
+
+    def test_waiting_ghost_cannot_collide_with_player(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        initial_lives = session.player.lives
+
+        ghost.mark_eaten(5.0)
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert session.player.lives == initial_lives
