@@ -1,6 +1,6 @@
 import pytest
 
-from src.entities import Entity, Player
+from src.entities import Entity, Ghost, Player
 
 
 @pytest.fixture
@@ -297,3 +297,76 @@ class TestPlayerRespawn:
         player.respawn()
 
         assert player.lives == 2
+
+
+class TestGhostTimers:
+    def test_edible_timer_decreases(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.make_edible(8.0)
+
+        ghost.update_timers(2.0)
+
+        assert ghost.edible_timer == 6.0
+
+    def test_edible_timer_never_becomes_negative(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.make_edible(2.0)
+
+        ghost.update_timers(5.0)
+
+        assert ghost.edible_timer == 0.0
+
+    def test_ghost_stops_being_edible_when_timer_expires(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.make_edible(2.0)
+
+        ghost.update_timers(2.0)
+
+        assert ghost.is_edible is False
+
+    def test_respawn_timer_decreases(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.mark_eaten(5.0)
+
+        ghost.update_timers(2.0)
+
+        assert ghost.respawn_timer == 3.0
+
+    def test_respawn_timer_never_becomes_negative(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.mark_eaten(2.0)
+
+        ghost.update_timers(5.0)
+
+        assert ghost.respawn_timer == 0.0
+
+    def test_ghost_stops_waiting_when_respawn_timer_expires(
+        self,
+    ) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.mark_eaten(2.0)
+
+        ghost.update_timers(2.0)
+
+        assert ghost.is_waiting_respawn is False
+
+    def test_edible_and_respawn_timers_update_independently(
+        self,
+    ) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.edible_timer = 4.0
+        ghost.respawn_timer = 3.0
+
+        ghost.update_timers(1.0)
+
+        assert ghost.edible_timer == 3.0
+        assert ghost.respawn_timer == 2.0
+
+    def test_waiting_ghost_cannot_become_edible(self) -> None:
+        ghost = Ghost(0, 0, "Blinky", (255, 50, 50))
+        ghost.mark_eaten(5.0)
+
+        ghost.make_edible(8.0)
+
+        assert ghost.edible_timer == 0.0
+        assert ghost.is_edible is False
