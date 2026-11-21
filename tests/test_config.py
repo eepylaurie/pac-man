@@ -271,10 +271,150 @@ def test_invalid_file_extension_raises_value_error(tmp_path: Path) -> None:
         load_config(str(config_file))
 
 
-def test_invalid_highscore_filename_uses_default(tmp_path: Path) -> None:
-    data = {"highscore_filename": ""}
+def test_non_integer_values_use_defaults(tmp_path: Path) -> None:
+    data = {
+        "lives": 3.5,
+        "pacgum": "100",
+        "points_per_pacgum": 12.5,
+        "level_max_time": "120",
+        "levels": [
+            {
+                "width": 20.5,
+                "height": "25",
+            },
+            {
+                "seed": "123",
+            },
+        ],
+    }
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert config.lives == 3
+    assert config.pacgum == 42
+    assert config.points_per_pacgum == 10
+    assert config.level_max_time == 90
+    assert config.levels[0].width == 19
+    assert config.levels[0].height == 19
+    assert config.levels[1].seed == 0
+
+
+def test_integer_values_at_boundaries_are_accepted(
+    tmp_path: Path,
+) -> None:
+    data = {
+        "lives": 1,
+        "pacgum": 500,
+        "points_per_pacgum": 1,
+        "points_per_super_pacgum": 10000,
+        "points_per_ghost": 10000,
+        "level_max_time": 600,
+        "levels": [
+            {"width": 15, "height": 35},
+            {"seed": 999999},
+        ],
+    }
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert config.lives == 1
+    assert config.pacgum == 500
+    assert config.points_per_pacgum == 1
+    assert config.points_per_super_pacgum == 10000
+    assert config.points_per_ghost == 10000
+    assert config.level_max_time == 600
+    assert config.levels[0].width == 15
+    assert config.levels[0].height == 35
+    assert config.levels[1].seed == 999999
+
+
+def test_level_seeds_are_clamped(tmp_path: Path) -> None:
+    data = {
+        "levels": [
+            {"seed": 123},
+            {"seed": -10},
+            {"seed": 1000000},
+        ],
+    }
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert config.levels[0].seed == 42
+    assert config.levels[1].seed == 0
+    assert config.levels[2].seed == 999999
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["", "   ", 123, None, True],
+)
+def test_invalid_highscore_filename_uses_default(
+    tmp_path: Path,
+    filename: object,
+) -> None:
+    data = {"highscore_filename": filename}
     config_file = create_config_file(tmp_path, json.dumps(data))
 
     config = load_config(config_file)
 
     assert config.highscore_filename == "highscores.json"
+
+
+def test_comment_markers_inside_strings_are_preserved(
+    tmp_path: Path,
+) -> None:
+    data = {
+        "highscore_filename": "scores//backup.json",
+    }
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert config.highscore_filename == "scores//backup.json"
+
+
+def test_empty_levels_list_generates_defaults(tmp_path: Path) -> None:
+    data: dict[str, object] = {"levels": []}
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert len(config.levels) == 10
+    assert config.levels[0] == LevelConfig(19, 19, 42)
+    assert config.levels[1] == LevelConfig(19, 19, 0)
+
+
+@pytest.mark.parametrize(
+    "levels",
+    ["invalid", 123, None, {"width": 19}],
+)
+def test_invalid_levels_type_generates_defaults(
+    tmp_path: Path,
+    levels: object,
+) -> None:
+    data = {"levels": levels}
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert len(config.levels) == 10
+    assert config.levels[0] == LevelConfig(19, 19, 42)
+    assert config.levels[1] == LevelConfig(19, 19, 0)
+
+
+def test_unreadable_file_raises_value_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config_file = create_config_file(tmp_path, "{}")
+
+    def fail_open(*args: object, **kwargs: object) -> None:
+        raise PermissionError("Permission denied")
+
+    monkeypatch.setattr("builtins.open", fail_open)
+
+    with pytest.raises(ValueError, match="Unable to read configuration file"):
+        load_config(config_file)
