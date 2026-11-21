@@ -435,6 +435,39 @@ class TestGameSessionUpdate:
         assert session.player.lives == initial_lives - 1
         assert session.level_time_left == float(session.config.level_max_time)
 
+    def test_player_moves_only_once_per_update_with_large_dt(self) -> None:
+        session = GameSession(GameConfig())
+        initial_position = (session.player.x, session.player.y)
+
+        valid_directions = session.player.get_valid_directions(
+            session.maze.grid
+        )
+        assert valid_directions
+
+        dx, dy = valid_directions[0]
+        session.player.set_desired_direction(dx, dy)
+
+        session.update(0.50)
+
+        expected_position = (
+            initial_position[0] + dx,
+            initial_position[1] + dy,
+        )
+
+        assert (session.player.x, session.player.y) == expected_position
+        assert session.player_move_accum == pytest.approx(0.34)
+
+    def test_ghosts_move_only_once_per_update_with_large_dt(self) -> None:
+        session = GameSession(GameConfig())
+        initial_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        session.update(0.60)
+
+        new_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        assert new_positions != initial_positions
+        assert session.ghost_move_accum == pytest.approx(0.32)
+
 
 class TestGhostTimerUpdates:
     def test_edible_timer_decreases_during_update(self) -> None:
