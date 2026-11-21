@@ -24,6 +24,10 @@ def test_valid_player_names(name: str) -> None:
     assert validate_player_name(name) is True
 
 
+def test_player_name_with_surrounding_spaces() -> None:
+    assert validate_player_name("  Laurie  ") is True
+
+
 @pytest.mark.parametrize(
     "name",
     [
@@ -54,6 +58,19 @@ def test_validate_valid_entry(tmp_path: Path) -> None:
     )
 
     assert result == HighscoreEntry(name="Laurie", score=1500)
+
+
+def test_validate_zero_score(tmp_path: Path) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+
+    result = manager.validate_entry(
+        {
+            "name": "Laurie",
+            "score": 0,
+        }
+    )
+
+    assert result == HighscoreEntry(name="Laurie", score=0)
 
 
 @pytest.mark.parametrize(
@@ -205,6 +222,14 @@ def test_add_score(tmp_path: Path) -> None:
     manager = HighscoreManager(file_path)
 
     manager.add_score("Laurie", 1500)
+
+    assert manager.entries == [HighscoreEntry("Laurie", 1500)]
+
+
+def test_add_score_strips_player_name(tmp_path: Path) -> None:
+    manager = HighscoreManager(tmp_path / "highscores.json")
+
+    manager.add_score("  Laurie  ", 1500)
 
     assert manager.entries == [HighscoreEntry("Laurie", 1500)]
 
