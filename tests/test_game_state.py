@@ -1,3 +1,5 @@
+import pytest
+
 from src.config import GameConfig, LevelConfig
 from src.game_state import GameSession
 
@@ -336,3 +338,99 @@ class TestGhostCollisions:
         session._check_ghost_collisions()
 
         assert session.player.lives == initial_lives
+
+
+class TestGameSessionUpdate:
+    def test_level_timer_decreases(self) -> None:
+        session = GameSession(GameConfig())
+        initial_time = session.level_time_left
+
+        session.update(1.0)
+
+        assert session.level_time_left == initial_time - 1.0
+
+    def test_player_moves_after_movement_interval(self) -> None:
+        session = GameSession(GameConfig())
+        initial_position = (session.player.x, session.player.y)
+
+        valid_directions = session.player.get_valid_directions(
+            session.maze.grid
+        )
+        assert valid_directions
+
+        dx, dy = valid_directions[0]
+        session.player.set_desired_direction(dx, dy)
+
+        session.update(0.16)
+
+        new_position = (session.player.x, session.player.y)
+
+        assert new_position == (
+            initial_position[0] + dx,
+            initial_position[1] + dy,
+        )
+
+    def test_player_accumulator_preserves_leftover_time(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.update(0.20)
+
+        assert session.player_move_accum == pytest.approx(0.04)
+
+    def test_ghosts_move_after_movement_interval(self) -> None:
+        session = GameSession(GameConfig())
+        initial_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        session.update(0.28)
+
+        new_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        assert new_positions != initial_positions
+
+    def test_ghost_accumulator_preserves_leftover_time(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.update(0.30)
+
+        assert session.ghost_move_accum == pytest.approx(0.02)
+
+    def test_paused_game_does_not_update(self) -> None:
+        session = GameSession(GameConfig())
+        session.is_paused = True
+
+        initial_time = session.level_time_left
+        initial_player_position = (session.player.x, session.player.y)
+
+        session.update(1.0)
+
+        assert session.level_time_left == initial_time
+        assert (session.player.x, session.player.y) == initial_player_position
+
+    def test_game_over_prevents_updates(self) -> None:
+        session = GameSession(GameConfig())
+        session.is_game_over = True
+
+        initial_time = session.level_time_left
+
+        session.update(1.0)
+
+        assert session.level_time_left == initial_time
+
+    def test_victory_prevents_updates(self) -> None:
+        session = GameSession(GameConfig())
+        session.is_victory = True
+
+        initial_time = session.level_time_left
+
+        session.update(1.0)
+
+        assert session.level_time_left == initial_time
+
+    def test_timeout_costs_life_and_resets_timer(self) -> None:
+        session = GameSession(GameConfig())
+        initial_lives = session.player.lives
+
+        session.update(session.level_time_left)
+
+        assert session.player.lives == initial_lives - 1
+        assert session.level_time_left == float(session.config.level_max_time)
