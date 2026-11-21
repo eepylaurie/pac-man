@@ -144,6 +144,87 @@ class TestLevelProgression:
         for ghost, corner in zip(session.ghosts, session.maze.corners):
             assert (ghost.x, ghost.y) == corner
 
+    def test_start_level_resets_player_position(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.player.x += 1
+        session.player.y += 1
+
+        session.start_level(1)
+
+        assert (session.player.x, session.player.y) == (
+            session.maze.player_spawn
+        )
+
+    def test_start_level_resets_player_directions(self) -> None:
+        session = GameSession(GameConfig())
+        session.player.direction = (1, 0)
+        session.player.queued_direction = (0, 1)
+
+        session.start_level(1)
+
+        assert session.player.direction == (0, 0)
+        assert session.player.queued_direction == (0, 0)
+
+    def test_start_level_resets_ghost_timers(self) -> None:
+        session = GameSession(GameConfig())
+
+        for ghost in session.ghosts:
+            ghost.make_edible(8.0)
+            ghost.mark_eaten(5.0)
+
+        session.start_level(1)
+
+        for ghost in session.ghosts:
+            assert ghost.edible_timer == 0.0
+            assert ghost.respawn_timer == 0.0
+
+    def test_advancing_after_final_level_triggers_victory(self) -> None:
+        session = GameSession(GameConfig())
+        session.current_level_index = session.total_levels - 1
+
+        session.advance_level()
+
+        assert session.is_victory is True
+        assert session.current_level_index == session.total_levels - 1
+
+    def test_advancing_level_preserves_score_and_lives(self) -> None:
+        session = GameSession(GameConfig())
+        session.score = 750
+        session.player.lives = 2
+
+        session.advance_level()
+
+        assert session.current_level_index == 1
+        assert session.score == 750
+        assert session.player.lives == 2
+
+    def test_advancing_level_creates_new_maze(self) -> None:
+        session = GameSession(GameConfig())
+        old_maze = session.maze
+
+        session.advance_level()
+
+        assert session.current_level_index == 1
+        assert session.maze is not old_maze
+        assert session.maze.remaining_pellets() > 0
+
+    def test_advancing_level_resets_player_state(self) -> None:
+        session = GameSession(GameConfig())
+        session.player.x = 5
+        session.player.y = 5
+        session.player.direction = (1, 0)
+        session.player.queued_direction = (0, 1)
+
+        session.advance_level()
+
+        assert (session.player.x, session.player.y) == (
+            session.player.spawn_x,
+            session.player.spawn_y,
+        )
+        assert session.player.direction == (0, 0)
+        assert session.player.queued_direction == (0, 0)
+
 
 class TestPelletCollection:
     def test_collecting_pacgum_awards_configured_points(self) -> None:
