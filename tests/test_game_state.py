@@ -468,6 +468,36 @@ class TestGameSessionUpdate:
         assert new_positions != initial_positions
         assert session.ghost_move_accum == pytest.approx(0.32)
 
+    def test_paused_game_does_not_update_ghost_timers(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.make_edible(8.0)
+        session.is_paused = True
+
+        session.update(2.0)
+
+        assert ghost.edible_timer == pytest.approx(8.0)
+
+    def test_game_over_does_not_update_ghost_timers(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.make_edible(8.0)
+        session.is_game_over = True
+
+        session.update(2.0)
+
+        assert ghost.edible_timer == pytest.approx(8.0)
+
+    def test_victory_does_not_update_ghost_timers(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.make_edible(8.0)
+        session.is_victory = True
+
+        session.update(2.0)
+
+        assert ghost.edible_timer == pytest.approx(8.0)
+
 
 class TestGhostTimerUpdates:
     def test_edible_timer_decreases_during_update(self) -> None:
