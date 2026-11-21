@@ -1,6 +1,7 @@
 import pytest
 
 from src.entities import Entity, Ghost, Player
+from src.maze_adapter import CLOSED_BLOCK
 
 
 @pytest.fixture
@@ -370,3 +371,63 @@ class TestGhostTimers:
 
         assert ghost.edible_timer == 0.0
         assert ghost.is_edible is False
+
+
+class TestGhostAI:
+    def test_ghost_does_not_move_while_waiting_to_respawn(self) -> None:
+        ghost = Ghost(1, 1, "Blinky", (255, 0, 0))
+        ghost.mark_eaten(respawn_delay=5.0)
+        grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+
+        moved = ghost.step_ai(grid, 2, 1)
+
+        assert moved is False
+        assert (ghost.x, ghost.y) == (1, 1)
+
+    def test_ghost_does_not_move_when_trapped(self) -> None:
+        ghost = Ghost(1, 1, "Blinky", (255, 0, 0))
+        grid = [[0, 0, 0], [0, CLOSED_BLOCK, 0], [0, 0, 0]]
+
+        moved = ghost.step_ai(grid, 2, 1)
+
+        assert moved is False
+        assert (ghost.x, ghost.y) == (1, 1)
+
+    def test_normal_ghost_moves_towards_target(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ghost = Ghost(1, 1, "Blinky", (255, 0, 0))
+        grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        monkeypatch.setattr("src.entities.random.random", lambda: 0.99)
+
+        moved = ghost.step_ai(grid, 2, 1)
+
+        assert moved is True
+        assert (ghost.x, ghost.y) == (2, 1)
+
+    def test_edible_ghost_moves_away_from_target(self) -> None:
+        ghost = Ghost(1, 1, "Blinky", (255, 0, 0))
+        ghost.make_edible(duration=8.0)
+        grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+
+        initial_distance = abs(ghost.x - 2) + abs(ghost.y - 1)
+
+        moved = ghost.step_ai(grid, 2, 1)
+
+        final_distance = abs(ghost.x - 2) + abs(ghost.y - 1)
+
+        assert moved is True
+        assert final_distance > initial_distance
+
+    def test_ghost_does_not_reverse_when_other_moves_are_available(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ghost = Ghost(1, 1, "Blinky", (255, 0, 0))
+        ghost.direction = (1, 0)
+        grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+        monkeypatch.setattr("src.entities.random.random", lambda: 0.99)
+
+        moved = ghost.step_ai(grid, 0, 1)
+
+        assert moved is True
+        assert ghost.direction != (-1, 0)
