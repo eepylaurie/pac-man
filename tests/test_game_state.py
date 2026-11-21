@@ -434,3 +434,36 @@ class TestGameSessionUpdate:
 
         assert session.player.lives == initial_lives - 1
         assert session.level_time_left == float(session.config.level_max_time)
+
+
+class TestGhostTimerUpdates:
+    def test_edible_timer_decreases_during_update(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.make_edible(8.0)
+
+        session.update(2.0)
+
+        assert ghost.edible_timer == pytest.approx(6.0)
+
+    def test_respawn_timer_decreases_during_update(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.mark_eaten(5.0)
+
+        session.update(2.0)
+
+        assert ghost.respawn_timer == pytest.approx(3.0)
+
+    def test_ghost_timers_do_not_update_after_timeout(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        ghost.edible_timer = 8.0
+        ghost.respawn_timer = 5.0
+        session.player.lives = 1
+
+        session.update(session.level_time_left)
+
+        assert session.is_game_over is True
+        assert ghost.edible_timer == 8.0
+        assert ghost.respawn_timer == 5.0
