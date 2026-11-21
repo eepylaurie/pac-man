@@ -1,4 +1,4 @@
-"""Core game state and progression manager for Pac-Man."""
+"""Core game state, progression, and cheat mode manager for Pac-Man."""
 
 from src.config import GameConfig
 from src.entities import Ghost, Player
@@ -19,7 +19,7 @@ GHOST_RESPAWN_DELAY: float = 5.0
 
 
 class GameSession:
-    """Manages levels, player, ghosts, scoring, and win/loss progression."""
+    """Manages levels, player, ghosts, scoring, cheats, and progression."""
 
     def __init__(self, config: GameConfig) -> None:
         """Initialize a new game session starting at Level 1.
@@ -34,6 +34,10 @@ class GameSession:
         self.is_game_over: bool = False
         self.is_victory: bool = False
         self.is_paused: bool = False
+
+        self.cheat_invincible: bool = False
+        self.cheat_freeze_ghosts: bool = False
+        self.cheat_speed_boost: bool = False
 
         self.level_time_left: float = float(config.level_max_time)
         self.player_move_accum: float = 0.0
@@ -110,26 +114,32 @@ class GameSession:
 
         self.level_time_left -= dt
         if self.level_time_left <= 0.0:
-            self._handle_player_hit()
+            self._handle_player_hit(ignore_invincible=True)
             self.level_time_left = float(self.config.level_max_time)
             return
 
         for ghost in self.ghosts:
             ghost.update_timers(dt)
 
+        step_interval = (
+            PLAYER_STEP_INTERVAL * 0.5
+            if self.cheat_speed_boost
+            else PLAYER_STEP_INTERVAL
+        )
         self.player_move_accum += dt
-        if self.player_move_accum >= PLAYER_STEP_INTERVAL:
-            self.player_move_accum -= PLAYER_STEP_INTERVAL
+        if self.player_move_accum >= step_interval:
+            self.player_move_accum -= step_interval
             self.player.step(self.maze.grid)
             self._check_pellets()
             self._check_ghost_collisions()
 
-        self.ghost_move_accum += dt
-        if self.ghost_move_accum >= GHOST_STEP_INTERVAL:
-            self.ghost_move_accum -= GHOST_STEP_INTERVAL
-            for ghost in self.ghosts:
-                ghost.step_ai(self.maze.grid, self.player.x, self.player.y)
-            self._check_ghost_collisions()
+        if not self.cheat_freeze_ghosts:
+            self.ghost_move_accum += dt
+            if self.ghost_move_accum >= GHOST_STEP_INTERVAL:
+                self.ghost_move_accum -= GHOST_STEP_INTERVAL
+                for ghost in self.ghosts:
+                    ghost.step_ai(self.maze.grid, self.player.x, self.player.y)
+                self._check_ghost_collisions()
 
     def _check_pellets(self) -> None:
         """Award points when the player eats a pacgum or super-pacgum."""
@@ -156,12 +166,19 @@ class GameSession:
                 if ghost.is_edible:
                     self.score += self.config.points_per_ghost
                     ghost.mark_eaten(GHOST_RESPAWN_DELAY)
-                else:
+                elif not self.cheat_invincible:
                     self._handle_player_hit()
                     return
 
-    def _handle_player_hit(self) -> None:
-        """Deduct a life and respawn player/ghosts, or trigger Game Over."""
+    def _handle_player_hit(self, ignore_invincible: bool = False) -> None:
+        """Deduct a life and respawn player/ghosts, or trigger Game Over.
+
+        Args:
+            ignore_invincible: If True, deducts life even when invincible.
+        """
+        if self.cheat_invincible and not ignore_invincible:
+            return
+
         self.player.lives -= 1
         if self.player.lives <= 0:
             self.player.lives = 0
@@ -181,3 +198,43 @@ class GameSession:
             self.is_victory = True
         else:
             self.start_level(next_idx)
+
+    def toggle_invincibility(self) -> None:
+        """Toggle invincibility cheat mode."""
+        self.cheat_invincible = not self.cheat_invincible
+
+    def toggle_ghost_freeze(self) -> None:
+        """Toggle ghost freeze cheat mode."""
+        self.cheat_freeze_ghosts = not self.cheat_freeze_ghosts
+
+    def toggle_speed_boost(self) -> None:
+        """Toggle player speed boost cheat mode."""
+        self.cheat_speed_boost = not self.cheat_speed_boost
+
+    def skip_level(self) -> None:
+        """Immediately complete the current level (cheat mode)."""
+        self.advance_level()
+
+    def add_extra_life(self) -> None:
+        """Grant one extra life to the player (cheat mode)."""
+        self.player.lives = min(99, self.player.lives + 1)
+
+    def make_all_ghosts_edible(self) -> None:
+        """Immediately make all active ghosts edible (cheat mode)."""
+        for ghost in self.ghosts:
+            ghost.make_edible(EDIBLE_DURATION)
+
+    def active_cheats_summary(self) -> str:
+        """Return a short label describing currently active cheat modes.
+
+        Returns:
+            Comma-separated cheat tags, or 'OFF' if none are active.
+        """
+        tags: list[str] = []
+        if self.cheat_invincible:
+            tags.append("INVINCIBLE")
+        if self.cheat_freeze_ghosts:
+            tags.append("FREEZE")
+        if self.cheat_speed_boost:
+            tags.append("FAST")
+        return ", ".join(tags) if tags else "OFF"
