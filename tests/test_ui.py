@@ -5,6 +5,7 @@ from collections.abc import Generator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
+from unittest.mock import MagicMock
 
 from src.config import GameConfig
 from src.entities import Ghost
@@ -229,8 +230,14 @@ def test_render_gameplay_draws_maze_elements(
                 x=0,
                 y=0,
                 direction=(0, 0),
+                lives=3,
             ),
             ghosts=[],
+            current_level_index=0,
+            total_levels=3,
+            level_time_left=60.0,
+            score=0,
+            active_cheats_summary=lambda: "None",
         ),
     )
 
@@ -249,7 +256,7 @@ def test_render_gameplay_draws_maze_elements(
     app.state = "PLAYING"
     app._render()
 
-    assert len(drawn_rects) == 2
+    assert len(drawn_rects) == 3
     assert len(drawn_circles) == 3
     assert drawn_circles[2][1] == COLOR_PACMAN
     assert drawn_circles[0][1] == (240, 230, 195)
@@ -406,3 +413,63 @@ def test_draw_ghost_respawning_state(
     assert drawn_circles[0][1] == (255, 0, 0)
     assert drawn_circles[0][2] == (55, 95)
     assert drawn_circles[0][3] == 5
+
+
+def test_draw_hud_without_session(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_rects: list[tuple[object, ...]] = []
+
+    def capture_rect(*args: object, **kwargs: object) -> None:
+        drawn_rects.append(args)
+
+    monkeypatch.setattr(pygame.draw, "rect", capture_rect)
+
+    app.session = None
+    app._draw_hud()
+
+    assert drawn_rects == []
+
+
+def test_draw_hud_displays_game_information(
+    app: PacManApp,
+) -> None:
+    rendered_text: list[str] = []
+
+    fake_font_medium = MagicMock()
+    fake_font_small = MagicMock()
+
+    def capture_render(
+        text: str,
+        antialias: bool,
+        color: tuple[int, int, int],
+    ) -> pygame.Surface:
+        rendered_text.append(text)
+        return pygame.Surface((1, 1))
+
+    fake_font_medium.render.side_effect = capture_render
+    fake_font_small.render.side_effect = capture_render
+
+    app.font_medium = cast(pygame.font.Font, fake_font_medium)
+    app.font_small = cast(pygame.font.Font, fake_font_small)
+
+    app.session = cast(
+        GameSession,
+        SimpleNamespace(
+            current_level_index=1,
+            total_levels=3,
+            level_time_left=59.8,
+            score=500,
+            player=SimpleNamespace(lives=2),
+            active_cheats_summary=lambda: "Invincibility",
+        ),
+    )
+
+    app._draw_hud()
+
+    assert rendered_text[0] == (
+        "Score: 500     Lives: 2     Level: 2/3     Time: 60s"
+    )
+    assert "Invincibility" in rendered_text[1]
+    assert "[P/ESC]: Pause" in rendered_text[1]

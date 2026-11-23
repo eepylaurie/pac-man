@@ -348,6 +348,8 @@ class PacManApp:
         for ghost in self.session.ghosts:
             self._draw_ghost(ghost, offset_x, offset_y, cell_size)
 
+        self._draw_hud()
+
     def _draw_player(
         self, offset_x: int, offset_y: int, cell_size: int
     ) -> None:
@@ -434,3 +436,43 @@ class PacManApp:
             (cx + radius // 3, cy - radius // 4),
             max(1, eye_r // 2),
         )
+
+    def _draw_hud(self) -> None:
+        """Draw the always-visible In-Game HUD bar at the bottom."""
+        if self.session is None:
+            return
+
+        hud_y = WINDOW_HEIGHT - HUD_HEIGHT
+        pygame.draw.rect(
+            self.screen,
+            (22, 25, 38),
+            pygame.Rect(0, hud_y, WINDOW_WIDTH, HUD_HEIGHT),
+        )
+        pygame.draw.line(
+            self.screen,
+            COLOR_WALL,
+            (0, hud_y),
+            (WINDOW_WIDTH, hud_y),
+            2,
+        )
+
+        lvl_num = self.session.current_level_index + 1
+        total_lvls = self.session.total_levels
+        time_left = max(0, int(math.ceil(self.session.level_time_left)))
+        cheats = self.session.active_cheats_summary()
+
+        hud_text = (
+            f"Score: {self.session.score}     "
+            f"Lives: {self.session.player.lives}     "
+            f"Level: {lvl_num}/{total_lvls}     "
+            f"Time: {time_left}s"
+        )
+        surf = self.font_medium.render(hud_text, True, COLOR_TEXT)
+        self.screen.blit(surf, (28, hud_y + 12))
+
+        sub_text = (
+            f"Cheats [I:Invinc K:Skip F:Freeze L:+Life M:Fast E:Edible]: "
+            f"{cheats}   |   [P/ESC]: Pause"
+        )
+        sub_surf = self.font_small.render(sub_text, True, COLOR_MUTED)
+        self.screen.blit(sub_surf, (28, hud_y + 42))
