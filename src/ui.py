@@ -1,16 +1,30 @@
 """Pygame graphical user interface for the Pac-Man game."""
 
+import math
 import pygame
 
 from src.config import GameConfig
+from src.game_state import GameSession
 from src.highscore import HighscoreManager
+from src.maze_adapter import (
+    WALL_EAST,
+    WALL_NORTH,
+    WALL_SOUTH,
+    WALL_WEST,
+)
 
 
 WINDOW_WIDTH: int = 860
 WINDOW_HEIGHT: int = 860
+HUD_HEIGHT: int = 70
 FPS: int = 60
 
 COLOR_BG: tuple[int, int, int] = (14, 15, 22)
+COLOR_BLOCK_42: tuple[int, int, int] = (38, 88, 208)
+COLOR_BLOCK_BORDER: tuple[int, int, int] = (80, 130, 245)
+COLOR_WALL: tuple[int, int, int] = (175, 195, 235)
+COLOR_PACGUM: tuple[int, int, int] = (240, 230, 195)
+COLOR_SUPER_PACGUM: tuple[int, int, int] = (255, 230, 60)
 COLOR_TEXT: tuple[int, int, int] = (240, 240, 245)
 COLOR_HIGHLIGHT: tuple[int, int, int] = (255, 225, 35)
 COLOR_MUTED: tuple[int, int, int] = (155, 165, 185)
@@ -41,6 +55,7 @@ class PacManApp:
             "Instructions",
             "Exit",
         ]
+        self.session: GameSession | None = None
         self.running: bool = True
         self.anim_timer: float = 0.0
 
@@ -91,6 +106,8 @@ class PacManApp:
             self._render_highscores_screen()
         elif self.state == "INSTRUCTIONS":
             self._render_instructions_screen()
+        elif self.state == "PLAYING":
+            self._render_gameplay()
         else:
             self.screen.fill(COLOR_BG)
 
@@ -232,3 +249,93 @@ class PacManApp:
             COLOR_MUTED,
             790,
         )
+
+    def _render_gameplay(self) -> None:
+        """Render the maze and its items."""
+        self.screen.fill(COLOR_BG)
+        if self.session is None:
+            return
+
+        maze = self.session.maze
+        avail_w = WINDOW_WIDTH - 40
+        avail_h = WINDOW_HEIGHT - HUD_HEIGHT - 30
+        cell_size = max(
+            12,
+            min(avail_w // maze.width, avail_h // maze.height),
+        )
+        board_w = cell_size * maze.width
+        board_h = cell_size * maze.height
+        offset_x = (WINDOW_WIDTH - board_w) // 2
+        offset_y = (WINDOW_HEIGHT - HUD_HEIGHT - board_h) // 2
+
+        for y in range(maze.height):
+            for x in range(maze.width):
+                px = offset_x + x * cell_size
+                py = offset_y + y * cell_size
+                rect = pygame.Rect(px, py, cell_size, cell_size)
+
+                if maze.is_solid_block(x, y):
+                    pygame.draw.rect(
+                        self.screen,
+                        COLOR_BLOCK_42,
+                        rect.inflate(-2, -2),
+                        border_radius=3,
+                    )
+                    pygame.draw.rect(
+                        self.screen,
+                        COLOR_BLOCK_BORDER,
+                        rect.inflate(-2, -2),
+                        width=1,
+                        border_radius=3,
+                    )
+                    continue
+
+                mask = maze.grid[y][x]
+                if mask & WALL_NORTH:
+                    pygame.draw.line(
+                        self.screen,
+                        COLOR_WALL,
+                        (px, py),
+                        (px + cell_size, py),
+                        2,
+                    )
+                if mask & WALL_EAST:
+                    pygame.draw.line(
+                        self.screen,
+                        COLOR_WALL,
+                        (px + cell_size, py),
+                        (px + cell_size, py + cell_size),
+                        2,
+                    )
+                if mask & WALL_SOUTH:
+                    pygame.draw.line(
+                        self.screen,
+                        COLOR_WALL,
+                        (px, py + cell_size),
+                        (px + cell_size, py + cell_size),
+                        2,
+                    )
+                if mask & WALL_WEST:
+                    pygame.draw.line(
+                        self.screen,
+                        COLOR_WALL,
+                        (px, py),
+                        (px, py + cell_size),
+                        2,
+                    )
+
+        for gx, gy in maze.pacgums:
+            cx = offset_x + gx * cell_size + cell_size // 2
+            cy = offset_y + gy * cell_size + cell_size // 2
+            pygame.draw.circle(
+                self.screen, COLOR_PACGUM, (cx, cy), max(2, cell_size // 10)
+            )
+
+        pulse = int(2 * math.sin(self.anim_timer * 6.0))
+        for sx, sy in maze.super_pacgums:
+            cx = offset_x + sx * cell_size + cell_size // 2
+            cy = offset_y + sy * cell_size + cell_size // 2
+            radius = max(5, cell_size // 4 + pulse)
+            pygame.draw.circle(
+                self.screen, COLOR_SUPER_PACGUM, (cx, cy), radius
+            )

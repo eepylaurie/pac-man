@@ -3,8 +3,11 @@ import pytest
 
 from collections.abc import Generator
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 from src.config import GameConfig
+from src.game_state import GameSession
 from src.highscore import HighscoreManager
 from src.ui import PacManApp, WINDOW_HEIGHT, WINDOW_WIDTH
 
@@ -187,3 +190,50 @@ def test_render_instructions_screen_displays_all_content(
         "E : Make All Ghosts Edible now",
         "Press ESC or ENTER to return to Main Menu",
     ]
+
+
+def test_render_gameplay_without_session(app: PacManApp) -> None:
+    app.state = "PLAYING"
+    app.session = None
+
+    app._render()
+
+    assert app.screen.get_at((0, 0))[:3] == (14, 15, 22)
+
+
+def test_render_gameplay_draws_maze_elements(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    maze = SimpleNamespace(
+        width=2,
+        height=2,
+        grid=[[0, 0], [0, 0]],
+        pacgums=[(1, 0)],
+        super_pacgums=[(1, 1)],
+        is_solid_block=lambda x, y: (x, y) == (0, 0),
+    )
+    app.session = cast(
+        GameSession,
+        SimpleNamespace(maze=maze),
+    )
+
+    drawn_rects: list[tuple[object, ...]] = []
+    drawn_circles: list[tuple[object, ...]] = []
+
+    def capture_rect(*args: object, **kwargs: object) -> None:
+        drawn_rects.append(args)
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    monkeypatch.setattr(pygame.draw, "rect", capture_rect)
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+
+    app.state = "PLAYING"
+    app._render()
+
+    assert len(drawn_rects) == 2
+    assert len(drawn_circles) == 2
+    assert drawn_circles[0][1] == (240, 230, 195)
+    assert drawn_circles[1][1] == (255, 230, 60)
