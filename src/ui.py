@@ -1,13 +1,16 @@
 """Pygame graphical user interface for the Pac-Man game."""
 
 import math
-import pygame
+import warnings
 
-from src.config import GameConfig
-from src.entities import Ghost
-from src.game_state import GameSession
-from src.highscore import HighscoreManager
-from src.maze_adapter import (
+warnings.filterwarnings("ignore", category=UserWarning, module="pygame")
+import pygame  # noqa: E402
+
+from src.config import GameConfig  # noqa: E402
+from src.entities import Ghost  # noqa: E402
+from src.game_state import GameSession  # noqa: E402
+from src.highscore import HighscoreManager  # noqa: E402
+from src.maze_adapter import (  # noqa: E402
     WALL_EAST,
     WALL_NORTH,
     WALL_SOUTH,
@@ -35,14 +38,14 @@ COLOR_MUTED: tuple[int, int, int] = (155, 165, 185)
 
 
 class PacManApp:
-    """Main graphical application for Pac-Man."""
+    """Main graphical application managing menus, gameplay view, and HUD."""
 
     def __init__(
         self,
         config: GameConfig,
         highscores: HighscoreManager,
     ) -> None:
-        """Initialize Pygame and the application state.
+        """Initialize the Pygame window, fonts, and application state.
 
         Args:
             config: Validated game configuration.
@@ -50,7 +53,6 @@ class PacManApp:
         """
         self.config: GameConfig = config
         self.highscores: HighscoreManager = highscores
-
         self.state: str = "MENU"
         self.menu_index: int = 0
         self.menu_items: list[str] = [
@@ -60,18 +62,15 @@ class PacManApp:
             "Exit",
         ]
         self.session: GameSession | None = None
-        self.running: bool = True
         self.anim_timer: float = 0.0
+        self.running: bool = True
 
         pygame.init()
-
         pygame.display.set_caption("Pac-Man - 42")
         self.screen: pygame.Surface = pygame.display.set_mode(
             (WINDOW_WIDTH, WINDOW_HEIGHT)
         )
-
         self.clock: pygame.time.Clock = pygame.time.Clock()
-
         self.font_title: pygame.font.Font = pygame.font.SysFont(
             "arial", 54, bold=True
         )
@@ -81,41 +80,14 @@ class PacManApp:
         self.font_medium: pygame.font.Font = pygame.font.SysFont(
             "arial", 22, bold=True
         )
-        self.font_small: pygame.font.Font = pygame.font.SysFont("arial", 18)
+        self.font_small: pygame.font.Font = pygame.font.SysFont(
+            "arial", 18, bold=False
+        )
 
-    def run(self) -> None:
-        """Run the main application loop."""
-        try:
-            while self.running:
-                delta_time = self.clock.tick(FPS) / 1000.0
-                self.anim_timer += delta_time
-
-                self._handle_events()
-                self._render()
-
-        finally:
-            pygame.quit()
-
-    def _handle_events(self) -> None:
-        """Handle application-level Pygame events."""
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.running = False
-
-    def _render(self) -> None:
-        """Render the current application screen."""
-        if self.state == "MENU":
-            self._render_main_menu()
-        elif self.state == "HIGHSCORES":
-            self._render_highscores_screen()
-        elif self.state == "INSTRUCTIONS":
-            self._render_instructions_screen()
-        elif self.state == "PLAYING":
-            self._render_gameplay()
-        else:
-            self.screen.fill(COLOR_BG)
-
-        pygame.display.flip()
+    def start_new_game(self) -> None:
+        """Create a fresh GameSession and switch to the gameplay screen."""
+        self.session = GameSession(self.config)
+        self.state = "PLAYING"
 
     def _draw_centered_text(
         self,
@@ -124,7 +96,14 @@ class PacManApp:
         color: tuple[int, int, int],
         y: int,
     ) -> None:
-        """Render a horizontally centered text line at vertical position y."""
+        """Render a horizontally centered text line at vertical position y.
+
+        Args:
+            text: String to render.
+            font: Pygame font instance.
+            color: RGB tuple.
+            y: Vertical center coordinate in pixels.
+        """
         surface = font.render(text, True, color)
         rect = surface.get_rect(center=(WINDOW_WIDTH // 2, y))
         self.screen.blit(surface, rect)
@@ -132,7 +111,6 @@ class PacManApp:
     def _render_main_menu(self) -> None:
         """Draw the Main Menu with options and highscore preview."""
         self.screen.fill(COLOR_BG)
-
         self._draw_centered_text(
             "Pac-Man", self.font_title, COLOR_HIGHLIGHT, 100
         )
@@ -148,7 +126,6 @@ class PacManApp:
             is_selected = idx == self.menu_index
             prefix = "> " if is_selected else "  "
             color = COLOR_HIGHLIGHT if is_selected else COLOR_TEXT
-
             self._draw_centered_text(
                 f"{prefix}{label}",
                 self.font_large,
@@ -159,9 +136,7 @@ class PacManApp:
         self._draw_centered_text(
             "highscores:", self.font_medium, COLOR_TEXT, 470
         )
-
         scores = self.highscores.get_top_scores()
-
         if not scores:
             self._draw_centered_text(
                 "No highscores recorded yet",
@@ -185,7 +160,6 @@ class PacManApp:
             "TOP 10 HIGHSCORES", self.font_title, COLOR_HIGHLIGHT, 100
         )
         scores = self.highscores.get_top_scores()
-
         if not scores:
             self._draw_centered_text(
                 "No scores saved yet. Play a game to set a record!",
@@ -201,7 +175,6 @@ class PacManApp:
                     COLOR_TEXT,
                     190 + idx * 45,
                 )
-
         self._draw_centered_text(
             "Press ESC or ENTER to return to Main Menu",
             self.font_medium,
@@ -255,7 +228,7 @@ class PacManApp:
         )
 
     def _render_gameplay(self) -> None:
-        """Render the maze and its items."""
+        """Render the maze, items, player, ghosts, and bottom/top HUD."""
         self.screen.fill(COLOR_BG)
         if self.session is None:
             return
@@ -263,10 +236,7 @@ class PacManApp:
         maze = self.session.maze
         avail_w = WINDOW_WIDTH - 40
         avail_h = WINDOW_HEIGHT - HUD_HEIGHT - 30
-        cell_size = max(
-            12,
-            min(avail_w // maze.width, avail_h // maze.height),
-        )
+        cell_size = max(12, min(avail_w // maze.width, avail_h // maze.height))
         board_w = cell_size * maze.width
         board_h = cell_size * maze.height
         offset_x = (WINDOW_WIDTH - board_w) // 2
@@ -353,8 +323,7 @@ class PacManApp:
     def _draw_player(
         self, offset_x: int, offset_y: int, cell_size: int
     ) -> None:
-        """Draw Pac-Man with an animated mouth facing the movement
-        direction."""
+        """Draw Pac-Man with an animated mouth facing the movement direction."""
         if self.session is None:
             return
         player = self.session.player

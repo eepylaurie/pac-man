@@ -54,18 +54,10 @@ def test_app_sets_window_caption(app: PacManApp) -> None:
     assert pygame.display.get_caption()[0] == "Pac-Man - 42"
 
 
-def test_quit_event_stops_application(app: PacManApp) -> None:
-    pygame.event.post(pygame.event.Event(pygame.QUIT))
-
-    app._handle_events()
-
-    assert app.running is False
-
-
 def test_render_fills_screen_with_background_color(
     app: PacManApp,
 ) -> None:
-    app._render()
+    app._render_main_menu()
 
     assert app.screen.get_at((0, 0))[:3] == (14, 15, 22)
 
@@ -96,7 +88,7 @@ def test_render_displays_main_menu_content(
 
     monkeypatch.setattr(app, "_draw_centered_text", capture_text)
 
-    app._render()
+    app._render_main_menu()
 
     assert "Pac-Man" in drawn_text
     assert "> Start Game" in drawn_text
@@ -124,7 +116,7 @@ def test_render_highscores_screen_without_scores(
     monkeypatch.setattr(app, "_draw_centered_text", capture_text)
     app.state = "HIGHSCORES"
 
-    app._render()
+    app._render_highscores_screen()
 
     assert "TOP 10 HIGHSCORES" in drawn_text
     assert "No scores saved yet. Play a game to set a record!" in drawn_text
@@ -151,7 +143,7 @@ def test_render_highscores_screen_with_scores(
     monkeypatch.setattr(app, "_draw_centered_text", capture_text)
     app.state = "HIGHSCORES"
 
-    app._render()
+    app._render_highscores_screen()
 
     assert "TOP 10 HIGHSCORES" in drawn_text
     assert "1. Laurie - 500 pts" in drawn_text
@@ -179,7 +171,7 @@ def test_render_instructions_screen_displays_all_content(
     monkeypatch.setattr(app, "_draw_centered_text", capture_text)
     app.state = "INSTRUCTIONS"
 
-    app._render()
+    app._render_instructions_screen()
 
     assert drawn_text == [
         "INSTRUCTIONS & CONTROLS",
@@ -205,7 +197,7 @@ def test_render_gameplay_without_session(app: PacManApp) -> None:
     app.state = "PLAYING"
     app.session = None
 
-    app._render()
+    app._render_gameplay()
 
     assert app.screen.get_at((0, 0))[:3] == (14, 15, 22)
 
@@ -254,7 +246,7 @@ def test_render_gameplay_draws_maze_elements(
     monkeypatch.setattr(pygame.draw, "circle", capture_circle)
 
     app.state = "PLAYING"
-    app._render()
+    app._render_gameplay()
 
     assert len(drawn_rects) == 3
     assert len(drawn_circles) == 3
