@@ -56,3 +56,40 @@ def test_render_fills_screen_with_background_color(
     app._render()
 
     assert app.screen.get_at((0, 0))[:3] == (14, 15, 22)
+
+
+def test_app_initializes_main_menu_options(app: PacManApp) -> None:
+    assert app.menu_index == 0
+    assert app.menu_items == [
+        "Start Game",
+        "View Highscores",
+        "Instructions",
+        "Exit",
+    ]
+
+
+def test_render_displays_main_menu_content(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+
+    app._render()
+
+    assert "Pac-Man" in drawn_text
+    assert "> Start Game" in drawn_text
+    assert "  View Highscores" in drawn_text
+    assert "  Instructions" in drawn_text
+    assert "  Exit" in drawn_text
+    assert "highscores:" in drawn_text
+    assert "No highscores recorded yet" in drawn_text
