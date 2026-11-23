@@ -89,6 +89,104 @@ class PacManApp:
         self.session = GameSession(self.config)
         self.state = "PLAYING"
 
+    def run(self) -> None:
+        """Execute the main Pygame event and rendering loop."""
+        try:
+            while self.running:
+                dt = self.clock.tick(FPS) / 1000.0
+                self.anim_timer += dt
+                self._handle_events()
+
+                if self.state == "PLAYING" and self.session is not None:
+                    self.session.update(dt)
+                    if self.session.is_game_over or self.session.is_victory:
+                        self.state = "MENU"
+
+                self._render()
+                pygame.display.flip()
+        finally:
+            pygame.quit()
+
+    def _handle_events(self) -> None:
+        """Process Pygame window and keyboard input events."""
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.running = False
+                return
+
+            if event.type != pygame.KEYDOWN:
+                continue
+
+            if self.state == "MENU":
+                self._handle_menu_input(event.key)
+            elif self.state in ("HIGHSCORES", "INSTRUCTIONS"):
+                if event.key in (
+                    pygame.K_ESCAPE,
+                    pygame.K_RETURN,
+                    pygame.K_SPACE,
+                ):
+                    self.state = "MENU"
+            elif self.state == "PLAYING":
+                self._handle_playing_input(event.key)
+
+    def _handle_menu_input(self, key: int) -> None:
+        """Handle navigation and selection on the Main Menu."""
+        if key in (pygame.K_UP, pygame.K_w):
+            self.menu_index = (self.menu_index - 1) % len(self.menu_items)
+        elif key in (pygame.K_DOWN, pygame.K_s):
+            self.menu_index = (self.menu_index + 1) % len(self.menu_items)
+        elif key == pygame.K_SPACE:
+            self.start_new_game()
+        elif key == pygame.K_RETURN:
+            choice = self.menu_items[self.menu_index]
+            if choice == "Start Game":
+                self.start_new_game()
+            elif choice == "View Highscores":
+                self.state = "HIGHSCORES"
+            elif choice == "Instructions":
+                self.state = "INSTRUCTIONS"
+            elif choice == "Exit":
+                self.running = False
+        elif key == pygame.K_ESCAPE:
+            self.running = False
+
+    def _handle_playing_input(self, key: int) -> None:
+        """Handle movement and cheat mode keys during gameplay."""
+        if self.session is None:
+            return
+
+        if key in (pygame.K_UP, pygame.K_w, pygame.K_z):
+            self.session.player.set_desired_direction(0, -1)
+        elif key in (pygame.K_DOWN, pygame.K_s):
+            self.session.player.set_desired_direction(0, 1)
+        elif key in (pygame.K_LEFT, pygame.K_a, pygame.K_q):
+            self.session.player.set_desired_direction(-1, 0)
+        elif key in (pygame.K_RIGHT, pygame.K_d):
+            self.session.player.set_desired_direction(1, 0)
+        elif key == pygame.K_i:
+            self.session.toggle_invincibility()
+        elif key in (pygame.K_k, pygame.K_n):
+            self.session.skip_level()
+        elif key == pygame.K_f:
+            self.session.toggle_ghost_freeze()
+        elif key == pygame.K_l:
+            self.session.add_extra_life()
+        elif key == pygame.K_m:
+            self.session.toggle_speed_boost()
+        elif key == pygame.K_e:
+            self.session.make_all_ghosts_edible()
+
+    def _render(self) -> None:
+        """Dispatch rendering according to the active screen state."""
+        if self.state == "MENU":
+            self._render_main_menu()
+        elif self.state == "HIGHSCORES":
+            self._render_highscores_screen()
+        elif self.state == "INSTRUCTIONS":
+            self._render_instructions_screen()
+        elif self.state == "PLAYING":
+            self._render_gameplay()
+
     def _draw_centered_text(
         self,
         text: str,
@@ -323,7 +421,7 @@ class PacManApp:
     def _draw_player(
         self, offset_x: int, offset_y: int, cell_size: int
     ) -> None:
-        """Draw Pac-Man with an animated mouth facing the movement direction."""
+        """Draw Pac-Man with an animated mouth facing movement direction."""
         if self.session is None:
             return
         player = self.session.player
