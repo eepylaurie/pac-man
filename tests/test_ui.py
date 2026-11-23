@@ -148,3 +148,42 @@ def test_render_highscores_screen_with_scores(
         "No scores saved yet. Play a game to set a record!" not in drawn_text
     )
     assert "Press ESC or ENTER to return to Main Menu" in drawn_text
+
+
+def test_render_instructions_screen_displays_all_content(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+    app.state = "INSTRUCTIONS"
+
+    app._render()
+
+    assert drawn_text == [
+        "INSTRUCTIONS & CONTROLS",
+        "GAME RULES:",
+        "Eat all pacgums and super-pacgums in the maze to advance.",
+        "Complete all 10 levels without losing all lives to win!",
+        "Super-pacgums in the 4 corners make ghosts edible briefly.",
+        "CONTROLS:",
+        "Move Player: Arrow Keys or W / A / S / D",
+        "Pause / Resume Game: P or ESC",
+        "REVIEW CHEAT MODE KEYS (In-Game):",
+        "I : Toggle Invincibility (no life lost)",
+        "K : Skip Current Level immediately",
+        "F : Toggle Freeze Ghosts",
+        "L : Add +1 Extra Life",
+        "M : Toggle Fast Player Speed",
+        "E : Make All Ghosts Edible now",
+        "Press ESC or ENTER to return to Main Menu",
+    ]

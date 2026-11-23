@@ -89,6 +89,8 @@ class PacManApp:
             self._render_main_menu()
         elif self.state == "HIGHSCORES":
             self._render_highscores_screen()
+        elif self.state == "INSTRUCTIONS":
+            self._render_instructions_screen()
         else:
             self.screen.fill(COLOR_BG)
 
@@ -184,4 +186,49 @@ class PacManApp:
             self.font_medium,
             COLOR_MUTED,
             780,
+        )
+
+    def _render_instructions_screen(self) -> None:
+        """Draw the Instructions screen with rules, controls, and cheats."""
+        self.screen.fill(COLOR_BG)
+        self._draw_centered_text(
+            "INSTRUCTIONS & CONTROLS", self.font_title, COLOR_HIGHLIGHT, 85
+        )
+        lines: list[tuple[str, tuple[int, int, int]]] = [
+            ("GAME RULES:", COLOR_HIGHLIGHT),
+            (
+                "Eat all pacgums and super-pacgums in the maze to advance.",
+                COLOR_TEXT,
+            ),
+            (
+                "Complete all 10 levels without losing all lives to win!",
+                COLOR_TEXT,
+            ),
+            (
+                "Super-pacgums in the 4 corners make ghosts edible briefly.",
+                COLOR_TEXT,
+            ),
+            ("", COLOR_TEXT),
+            ("CONTROLS:", COLOR_HIGHLIGHT),
+            ("Move Player: Arrow Keys or W / A / S / D", COLOR_TEXT),
+            ("Pause / Resume Game: P or ESC", COLOR_TEXT),
+            ("", COLOR_TEXT),
+            ("REVIEW CHEAT MODE KEYS (In-Game):", COLOR_HIGHLIGHT),
+            ("I : Toggle Invincibility (no life lost)", COLOR_TEXT),
+            ("K : Skip Current Level immediately", COLOR_TEXT),
+            ("F : Toggle Freeze Ghosts", COLOR_TEXT),
+            ("L : Add +1 Extra Life", COLOR_TEXT),
+            ("M : Toggle Fast Player Speed", COLOR_TEXT),
+            ("E : Make All Ghosts Edible now", COLOR_TEXT),
+        ]
+        for idx, (line, col) in enumerate(lines):
+            if line:
+                self._draw_centered_text(
+                    line, self.font_medium, col, 160 + idx * 34
+                )
+        self._draw_centered_text(
+            "Press ESC or ENTER to return to Main Menu",
+            self.font_medium,
+            COLOR_MUTED,
+            790,
         )
