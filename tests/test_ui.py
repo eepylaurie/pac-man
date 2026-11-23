@@ -93,3 +93,58 @@ def test_render_displays_main_menu_content(
     assert "  Exit" in drawn_text
     assert "highscores:" in drawn_text
     assert "No highscores recorded yet" in drawn_text
+
+
+def test_render_highscores_screen_without_scores(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+    app.state = "HIGHSCORES"
+
+    app._render()
+
+    assert "TOP 10 HIGHSCORES" in drawn_text
+    assert "No scores saved yet. Play a game to set a record!" in drawn_text
+    assert "Press ESC or ENTER to return to Main Menu" in drawn_text
+
+
+def test_render_highscores_screen_with_scores(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    app.highscores.add_score("Laurie", 500)
+    app.highscores.add_score("Sara", 300)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+    app.state = "HIGHSCORES"
+
+    app._render()
+
+    assert "TOP 10 HIGHSCORES" in drawn_text
+    assert "1. Laurie - 500 pts" in drawn_text
+    assert "2. Sara - 300 pts" in drawn_text
+    assert (
+        "No scores saved yet. Play a game to set a record!" not in drawn_text
+    )
+    assert "Press ESC or ENTER to return to Main Menu" in drawn_text

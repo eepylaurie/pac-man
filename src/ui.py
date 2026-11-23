@@ -87,6 +87,8 @@ class PacManApp:
         """Render the current application screen."""
         if self.state == "MENU":
             self._render_main_menu()
+        elif self.state == "HIGHSCORES":
+            self._render_highscores_screen()
         else:
             self.screen.fill(COLOR_BG)
 
@@ -152,3 +154,34 @@ class PacManApp:
                     COLOR_TEXT,
                     508 + idx * 28,
                 )
+
+    def _render_highscores_screen(self) -> None:
+        """Draw the dedicated Top 10 Highscores screen."""
+        self.screen.fill(COLOR_BG)
+        self._draw_centered_text(
+            "TOP 10 HIGHSCORES", self.font_title, COLOR_HIGHLIGHT, 100
+        )
+        scores = self.highscores.get_top_scores()
+
+        if not scores:
+            self._draw_centered_text(
+                "No scores saved yet. Play a game to set a record!",
+                self.font_medium,
+                COLOR_MUTED,
+                320,
+            )
+        else:
+            for idx, entry in enumerate(scores[:10]):
+                self._draw_centered_text(
+                    f"{idx + 1}. {entry.name} - {entry.score} pts",
+                    self.font_large,
+                    COLOR_TEXT,
+                    190 + idx * 45,
+                )
+
+        self._draw_centered_text(
+            "Press ESC or ENTER to return to Main Menu",
+            self.font_medium,
+            COLOR_MUTED,
+            780,
+        )
