@@ -25,6 +25,7 @@ COLOR_BLOCK_BORDER: tuple[int, int, int] = (80, 130, 245)
 COLOR_WALL: tuple[int, int, int] = (175, 195, 235)
 COLOR_PACGUM: tuple[int, int, int] = (240, 230, 195)
 COLOR_SUPER_PACGUM: tuple[int, int, int] = (255, 230, 60)
+COLOR_PACMAN: tuple[int, int, int] = (255, 215, 0)
 COLOR_TEXT: tuple[int, int, int] = (240, 240, 245)
 COLOR_HIGHLIGHT: tuple[int, int, int] = (255, 225, 35)
 COLOR_MUTED: tuple[int, int, int] = (155, 165, 185)
@@ -339,3 +340,35 @@ class PacManApp:
             pygame.draw.circle(
                 self.screen, COLOR_SUPER_PACGUM, (cx, cy), radius
             )
+
+        self._draw_player(offset_x, offset_y, cell_size)
+
+    def _draw_player(
+        self, offset_x: int, offset_y: int, cell_size: int
+    ) -> None:
+        """Draw Pac-Man with an animated mouth facing the movement
+        direction."""
+        if self.session is None:
+            return
+        player = self.session.player
+        cx = offset_x + player.x * cell_size + cell_size // 2
+        cy = offset_y + player.y * cell_size + cell_size // 2
+        radius = max(6, int(cell_size * 0.38))
+
+        pygame.draw.circle(self.screen, COLOR_PACMAN, (cx, cy), radius)
+        dx, dy = player.direction
+        if (dx, dy) == (0, 0):
+            dx, dy = (1, 0)
+
+        mouth_open = abs(math.sin(self.anim_timer * 10.0)) * 0.45
+        base_angle = math.atan2(dy, dx)
+        p1 = (cx, cy)
+        p2 = (
+            int(cx + radius * 1.2 * math.cos(base_angle - mouth_open)),
+            int(cy + radius * 1.2 * math.sin(base_angle - mouth_open)),
+        )
+        p3 = (
+            int(cx + radius * 1.2 * math.cos(base_angle + mouth_open)),
+            int(cy + radius * 1.2 * math.sin(base_angle + mouth_open)),
+        )
+        pygame.draw.polygon(self.screen, COLOR_BG, [p1, p2, p3])

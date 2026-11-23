@@ -9,7 +9,13 @@ from typing import cast
 from src.config import GameConfig
 from src.game_state import GameSession
 from src.highscore import HighscoreManager
-from src.ui import PacManApp, WINDOW_HEIGHT, WINDOW_WIDTH
+from src.ui import (
+    PacManApp,
+    COLOR_BG,
+    COLOR_PACMAN,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
+)
 
 
 @pytest.fixture
@@ -215,7 +221,14 @@ def test_render_gameplay_draws_maze_elements(
     )
     app.session = cast(
         GameSession,
-        SimpleNamespace(maze=maze),
+        SimpleNamespace(
+            maze=maze,
+            player=SimpleNamespace(
+                x=0,
+                y=0,
+                direction=(0, 0),
+            ),
+        ),
     )
 
     drawn_rects: list[tuple[object, ...]] = []
@@ -234,6 +247,60 @@ def test_render_gameplay_draws_maze_elements(
     app._render()
 
     assert len(drawn_rects) == 2
-    assert len(drawn_circles) == 2
+    assert len(drawn_circles) == 3
+    assert drawn_circles[2][1] == COLOR_PACMAN
     assert drawn_circles[0][1] == (240, 230, 195)
     assert drawn_circles[1][1] == (255, 230, 60)
+
+
+def test_draw_player_without_session(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_circles: list[tuple[object, ...]] = []
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+
+    app.session = None
+    app._draw_player(0, 0, 30)
+
+    assert drawn_circles == []
+
+
+def test_draw_player_draws_pacman(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_circles: list[tuple[object, ...]] = []
+    drawn_polygons: list[tuple[object, ...]] = []
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    def capture_polygon(*args: object, **kwargs: object) -> None:
+        drawn_polygons.append(args)
+
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+    monkeypatch.setattr(pygame.draw, "polygon", capture_polygon)
+
+    app.session = cast(
+        GameSession,
+        SimpleNamespace(
+            player=SimpleNamespace(
+                x=2,
+                y=3,
+                direction=(1, 0),
+            ),
+        ),
+    )
+
+    app._draw_player(10, 20, 30)
+
+    assert len(drawn_circles) == 1
+    assert drawn_circles[0][1] == COLOR_PACMAN
+    assert drawn_circles[0][2] == (85, 125)
+    assert len(drawn_polygons) == 1
+    assert drawn_polygons[0][1] == COLOR_BG
