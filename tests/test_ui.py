@@ -7,11 +7,13 @@ from types import SimpleNamespace
 from typing import cast
 
 from src.config import GameConfig
+from src.entities import Ghost
 from src.game_state import GameSession
 from src.highscore import HighscoreManager
 from src.ui import (
     PacManApp,
     COLOR_BG,
+    COLOR_EDIBLE_GHOST,
     COLOR_PACMAN,
     WINDOW_HEIGHT,
     WINDOW_WIDTH,
@@ -228,6 +230,7 @@ def test_render_gameplay_draws_maze_elements(
                 y=0,
                 direction=(0, 0),
             ),
+            ghosts=[],
         ),
     )
 
@@ -304,3 +307,102 @@ def test_draw_player_draws_pacman(
     assert drawn_circles[0][2] == (85, 125)
     assert len(drawn_polygons) == 1
     assert drawn_polygons[0][1] == COLOR_BG
+
+
+def test_draw_ghost_normal_state(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_circles: list[tuple[object, ...]] = []
+    drawn_rects: list[tuple[object, ...]] = []
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    def capture_rect(*args: object, **kwargs: object) -> None:
+        drawn_rects.append(args)
+
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+    monkeypatch.setattr(pygame.draw, "rect", capture_rect)
+
+    ghost = cast(
+        Ghost,
+        SimpleNamespace(
+            x=2,
+            y=3,
+            color=(255, 0, 0),
+            is_waiting_respawn=False,
+            is_edible=False,
+            edible_timer=0.0,
+        ),
+    )
+
+    app._draw_ghost(ghost, 10, 20, 30)
+
+    assert len(drawn_circles) == 5
+    assert drawn_circles[0][1] == (255, 0, 0)
+    assert len(drawn_rects) == 1
+
+
+def test_draw_ghost_edible_state(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_circles: list[tuple[object, ...]] = []
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+    monkeypatch.setattr(
+        pygame.draw,
+        "rect",
+        lambda *args, **kwargs: None,
+    )
+
+    ghost = cast(
+        Ghost,
+        SimpleNamespace(
+            x=0,
+            y=0,
+            color=(255, 0, 0),
+            is_waiting_respawn=False,
+            is_edible=True,
+            edible_timer=5.0,
+        ),
+    )
+
+    app._draw_ghost(ghost, 0, 0, 30)
+
+    assert drawn_circles[0][1] == COLOR_EDIBLE_GHOST
+
+
+def test_draw_ghost_respawning_state(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_circles: list[tuple[object, ...]] = []
+
+    def capture_circle(*args: object, **kwargs: object) -> None:
+        drawn_circles.append(args)
+
+    monkeypatch.setattr(pygame.draw, "circle", capture_circle)
+
+    ghost = cast(
+        Ghost,
+        SimpleNamespace(
+            x=1,
+            y=2,
+            color=(255, 0, 0),
+            is_waiting_respawn=True,
+            is_edible=False,
+            edible_timer=0.0,
+        ),
+    )
+
+    app._draw_ghost(ghost, 10, 20, 30)
+
+    assert len(drawn_circles) == 1
+    assert drawn_circles[0][1] == (255, 0, 0)
+    assert drawn_circles[0][2] == (55, 95)
+    assert drawn_circles[0][3] == 5

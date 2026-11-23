@@ -4,6 +4,7 @@ import math
 import pygame
 
 from src.config import GameConfig
+from src.entities import Ghost
 from src.game_state import GameSession
 from src.highscore import HighscoreManager
 from src.maze_adapter import (
@@ -26,6 +27,8 @@ COLOR_WALL: tuple[int, int, int] = (175, 195, 235)
 COLOR_PACGUM: tuple[int, int, int] = (240, 230, 195)
 COLOR_SUPER_PACGUM: tuple[int, int, int] = (255, 230, 60)
 COLOR_PACMAN: tuple[int, int, int] = (255, 215, 0)
+COLOR_EDIBLE_GHOST: tuple[int, int, int] = (45, 110, 255)
+COLOR_EDIBLE_FLASH: tuple[int, int, int] = (235, 240, 255)
 COLOR_TEXT: tuple[int, int, int] = (240, 240, 245)
 COLOR_HIGHLIGHT: tuple[int, int, int] = (255, 225, 35)
 COLOR_MUTED: tuple[int, int, int] = (155, 165, 185)
@@ -342,6 +345,8 @@ class PacManApp:
             )
 
         self._draw_player(offset_x, offset_y, cell_size)
+        for ghost in self.session.ghosts:
+            self._draw_ghost(ghost, offset_x, offset_y, cell_size)
 
     def _draw_player(
         self, offset_x: int, offset_y: int, cell_size: int
@@ -372,3 +377,60 @@ class PacManApp:
             int(cy + radius * 1.2 * math.sin(base_angle + mouth_open)),
         )
         pygame.draw.polygon(self.screen, COLOR_BG, [p1, p2, p3])
+
+    def _draw_ghost(
+        self,
+        ghost: Ghost,
+        offset_x: int,
+        offset_y: int,
+        cell_size: int,
+    ) -> None:
+        """Draw a ghost in normal, edible, or respawning state."""
+        cx = offset_x + ghost.x * cell_size + cell_size // 2
+        cy = offset_y + ghost.y * cell_size + cell_size // 2
+        radius = max(6, int(cell_size * 0.36))
+
+        if ghost.is_waiting_respawn:
+            pygame.draw.circle(
+                self.screen, ghost.color, (cx, cy), radius // 2, width=2
+            )
+            return
+
+        color = ghost.color
+        if ghost.is_edible:
+            if ghost.edible_timer < 2.0 and int(self.anim_timer * 8) % 2 == 0:
+                color = COLOR_EDIBLE_FLASH
+            else:
+                color = COLOR_EDIBLE_GHOST
+
+        pygame.draw.circle(self.screen, color, (cx, cy - radius // 5), radius)
+        body_rect = pygame.Rect(
+            cx - radius, cy - radius // 5, radius * 2, radius
+        )
+        pygame.draw.rect(self.screen, color, body_rect)
+
+        eye_r = max(2, radius // 4)
+        pygame.draw.circle(
+            self.screen,
+            (255, 255, 255),
+            (cx - radius // 3, cy - radius // 4),
+            eye_r,
+        )
+        pygame.draw.circle(
+            self.screen,
+            (255, 255, 255),
+            (cx + radius // 3, cy - radius // 4),
+            eye_r,
+        )
+        pygame.draw.circle(
+            self.screen,
+            (20, 30, 90),
+            (cx - radius // 3, cy - radius // 4),
+            max(1, eye_r // 2),
+        )
+        pygame.draw.circle(
+            self.screen,
+            (20, 30, 90),
+            (cx + radius // 3, cy - radius // 4),
+            max(1, eye_r // 2),
+        )
