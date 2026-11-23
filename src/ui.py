@@ -61,6 +61,11 @@ class PacManApp:
             "Instructions",
             "Exit",
         ]
+        self.pause_index: int = 0
+        self.pause_items: list[str] = [
+            "Resume the game",
+            "Return to the main menu",
+        ]
         self.session: GameSession | None = None
         self.anim_timer: float = 0.0
         self.running: bool = True
@@ -87,6 +92,7 @@ class PacManApp:
     def start_new_game(self) -> None:
         """Create a fresh GameSession and switch to the gameplay screen."""
         self.session = GameSession(self.config)
+        self.pause_index = 0
         self.state = "PLAYING"
 
     def run(self) -> None:
@@ -128,6 +134,8 @@ class PacManApp:
                     self.state = "MENU"
             elif self.state == "PLAYING":
                 self._handle_playing_input(event.key)
+            elif self.state == "PAUSED":
+                self._handle_pause_input(event.key)
 
     def _handle_menu_input(self, key: int) -> None:
         """Handle navigation and selection on the Main Menu."""
@@ -151,8 +159,14 @@ class PacManApp:
             self.running = False
 
     def _handle_playing_input(self, key: int) -> None:
-        """Handle movement and cheat mode keys during gameplay."""
+        """Handle movement, pause,and cheat mode keys during gameplay."""
         if self.session is None:
+            return
+
+        if key in (pygame.K_p, pygame.K_ESCAPE):
+            self.session.is_paused = True
+            self.pause_index = 0
+            self.state = "PAUSED"
             return
 
         if key in (pygame.K_UP, pygame.K_w, pygame.K_z):
@@ -176,6 +190,27 @@ class PacManApp:
         elif key == pygame.K_e:
             self.session.make_all_ghosts_edible()
 
+    def _handle_pause_input(self, key: int) -> None:
+        """Handle navigation on the Pause Menu."""
+        if self.session is None:
+            self.state = "MENU"
+            return
+
+        if key in (pygame.K_UP, pygame.K_w):
+            self.pause_index = (self.pause_index - 1) % len(self.pause_items)
+        elif key in (pygame.K_DOWN, pygame.K_s):
+            self.pause_index = (self.pause_index + 1) % len(self.pause_items)
+        elif key in (pygame.K_p, pygame.K_ESCAPE):
+            self.session.is_paused = False
+            self.state = "PLAYING"
+        elif key in (pygame.K_RETURN, pygame.K_SPACE):
+            if self.pause_index == 0:
+                self.session.is_paused = False
+                self.state = "PLAYING"
+            else:
+                self.session = None
+                self.state = "MENU"
+
     def _render(self) -> None:
         """Dispatch rendering according to the active screen state."""
         if self.state == "MENU":
@@ -186,6 +221,9 @@ class PacManApp:
             self._render_instructions_screen()
         elif self.state == "PLAYING":
             self._render_gameplay()
+        elif self.state == "PAUSED":
+            self._render_gameplay()
+            self._render_pause_overlay()
 
     def _draw_centered_text(
         self,
@@ -324,6 +362,28 @@ class PacManApp:
             COLOR_MUTED,
             790,
         )
+
+    def _render_pause_overlay(self) -> None:
+        """Draw the semi-transparent Pause Menu over the ongoing game."""
+        overlay = pygame.Surface(
+            (WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA
+        )
+        overlay.fill((0, 0, 0, 185))
+        self.screen.blit(overlay, (0, 0))
+
+        self._draw_centered_text(
+            "GAME PAUSED", self.font_title, COLOR_HIGHLIGHT, 280
+        )
+        for idx, label in enumerate(self.pause_items):
+            selected = idx == self.pause_index
+            prefix = "> " if selected else "  "
+            color = COLOR_HIGHLIGHT if selected else COLOR_TEXT
+            self._draw_centered_text(
+                f"{prefix}{label}",
+                self.font_large,
+                color,
+                390 + idx * 58,
+            )
 
     def _render_gameplay(self) -> None:
         """Render the maze, items, player, ghosts, and bottom/top HUD."""
