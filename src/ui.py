@@ -9,7 +9,7 @@ import pygame  # noqa: E402
 from src.config import GameConfig  # noqa: E402
 from src.entities import Ghost  # noqa: E402
 from src.game_state import GameSession  # noqa: E402
-from src.highscore import HighscoreManager  # noqa: E402
+from src.highscore import HighscoreManager, MAX_NAME_LENGTH  # noqa: E402
 from src.maze_adapter import (  # noqa: E402
     WALL_EAST,
     WALL_NORTH,
@@ -35,6 +35,8 @@ COLOR_EDIBLE_FLASH: tuple[int, int, int] = (235, 240, 255)
 COLOR_TEXT: tuple[int, int, int] = (240, 240, 245)
 COLOR_HIGHLIGHT: tuple[int, int, int] = (255, 225, 35)
 COLOR_MUTED: tuple[int, int, int] = (155, 165, 185)
+COLOR_DANGER: tuple[int, int, int] = (255, 85, 85)
+COLOR_SUCCESS: tuple[int, int, int] = (85, 240, 140)
 
 
 class PacManApp:
@@ -66,6 +68,7 @@ class PacManApp:
             "Resume the game",
             "Return to the main menu",
         ]
+        self.name_input: str = ""
         self.session: GameSession | None = None
         self.anim_timer: float = 0.0
         self.running: bool = True
@@ -92,6 +95,7 @@ class PacManApp:
     def start_new_game(self) -> None:
         """Create a fresh GameSession and switch to the gameplay screen."""
         self.session = GameSession(self.config)
+        self.name_input = ""
         self.pause_index = 0
         self.state = "PLAYING"
 
@@ -105,8 +109,12 @@ class PacManApp:
 
                 if self.state == "PLAYING" and self.session is not None:
                     self.session.update(dt)
-                    if self.session.is_game_over or self.session.is_victory:
-                        self.state = "MENU"
+                    if self.session.is_game_over:
+                        self.name_input = ""
+                        self.state = "GAME_OVER"
+                    elif self.session.is_victory:
+                        self.name_input = ""
+                        self.state = "VICTORY"
 
                 self._render()
                 pygame.display.flip()
@@ -136,6 +144,8 @@ class PacManApp:
                 self._handle_playing_input(event.key)
             elif self.state == "PAUSED":
                 self._handle_pause_input(event.key)
+            elif self.state in ("GAME_OVER", "VICTORY"):
+                self._handle_end_input(event)
 
     def _handle_menu_input(self, key: int) -> None:
         """Handle navigation and selection on the Main Menu."""
@@ -159,7 +169,7 @@ class PacManApp:
             self.running = False
 
     def _handle_playing_input(self, key: int) -> None:
-        """Handle movement, pause,and cheat mode keys during gameplay."""
+        """Handle movement, pause, and cheat mode keys during gameplay."""
         if self.session is None:
             return
 
@@ -211,6 +221,30 @@ class PacManApp:
                 self.session = None
                 self.state = "MENU"
 
+    def _handle_end_input(self, event: pygame.event.Event) -> None:
+        """Handle player name input on Game Over and Victory screens."""
+        if event.key == pygame.K_RETURN:
+            final_score = self.session.score if self.session else 0
+            raw = self.name_input.strip()
+            entered_name = raw if raw else "Player"
+            try:
+                self.highscores.add_score(entered_name, final_score)
+            except ValueError:
+                self.highscores.add_score("Player", final_score)
+            self.session = None
+            self.state = "MENU"
+        elif event.key == pygame.K_BACKSPACE:
+            self.name_input = self.name_input[:-1]
+        else:
+            ch = event.unicode
+            if (
+                ch
+                and ch.isascii()
+                and (ch.isalnum() or ch == " ")
+                and len(self.name_input) < MAX_NAME_LENGTH
+            ):
+                self.name_input += ch
+
     def _render(self) -> None:
         """Dispatch rendering according to the active screen state."""
         if self.state == "MENU":
@@ -224,6 +258,10 @@ class PacManApp:
         elif self.state == "PAUSED":
             self._render_gameplay()
             self._render_pause_overlay()
+        elif self.state == "GAME_OVER":
+            self._render_end_screen(is_victory=False)
+        elif self.state == "VICTORY":
+            self._render_end_screen(is_victory=True)
 
     def _draw_centered_text(
         self,
@@ -384,6 +422,65 @@ class PacManApp:
                 color,
                 390 + idx * 58,
             )
+
+    def _render_end_screen(self, is_victory: bool) -> None:
+        """Render the Game Over or Victory screen with player name input."""
+        self.screen.fill(COLOR_BG)
+        final_score = self.session.score if self.session else 0
+
+        if is_victory:
+            self._draw_centered_text(
+                "VICTORY!", self.font_title, COLOR_SUCCESS, 180
+            )
+            self._draw_centered_text(
+                "Congratulations! You completed all levels!",
+                self.font_large,
+                COLOR_HIGHLIGHT,
+                255,
+            )
+        else:
+            self._draw_centered_text(
+                "GAME OVER", self.font_title, COLOR_DANGER, 200
+            )
+
+        self._draw_centered_text(
+            f"Final Score: {final_score} pts",
+            self.font_large,
+            COLOR_TEXT,
+            340,
+        )
+        self._draw_centered_text(
+            "Enter your name for the highscore list (max 10 chars):",
+            self.font_medium,
+            COLOR_MUTED,
+            430,
+        )
+
+        box_rect = pygame.Rect(WINDOW_WIDTH // 2 - 180, 465, 360, 56)
+        pygame.draw.rect(
+            self.screen, (30, 35, 52), box_rect, border_radius=6
+        )
+        pygame.draw.rect(
+            self.screen,
+            COLOR_HIGHLIGHT,
+            box_rect,
+            width=2,
+            border_radius=6,
+        )
+
+        cursor = "_" if int(self.anim_timer * 3) % 2 == 0 else " "
+        self._draw_centered_text(
+            f"{self.name_input}{cursor}",
+            self.font_large,
+            COLOR_TEXT,
+            493,
+        )
+        self._draw_centered_text(
+            "Press ENTER to save score and return to Main Menu",
+            self.font_medium,
+            COLOR_MUTED,
+            585,
+        )
 
     def _render_gameplay(self) -> None:
         """Render the maze, items, player, ghosts, and bottom/top HUD."""
