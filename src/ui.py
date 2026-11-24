@@ -381,7 +381,7 @@ class PacManApp:
             ("Pause / Resume Game: P or ESC", COLOR_TEXT),
             ("", COLOR_TEXT),
             ("REVIEW CHEAT MODE KEYS (In-Game):", COLOR_HIGHLIGHT),
-            ("I : Toggle Invincibility (no life lost)", COLOR_TEXT),
+            ("I : Toggle Invincibility (ghost collisions)", COLOR_TEXT),
             ("K : Skip Current Level immediately", COLOR_TEXT),
             ("F : Toggle Freeze Ghosts", COLOR_TEXT),
             ("L : Add +1 Extra Life", COLOR_TEXT),

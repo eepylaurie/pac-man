@@ -183,7 +183,7 @@ def test_render_instructions_screen_displays_all_content(
         "Move Player: Arrow Keys or W / A / S / D",
         "Pause / Resume Game: P or ESC",
         "REVIEW CHEAT MODE KEYS (In-Game):",
-        "I : Toggle Invincibility (no life lost)",
+        "I : Toggle Invincibility (ghost collisions)",
         "K : Skip Current Level immediately",
         "F : Toggle Freeze Ghosts",
         "L : Add +1 Extra Life",

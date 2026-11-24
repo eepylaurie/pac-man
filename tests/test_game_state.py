@@ -331,6 +331,31 @@ class TestGhostCollisions:
 
         assert session.player.lives == initial_lives - 1
 
+    def test_invincibility_prevents_life_loss_from_ghost_collision(
+        self,
+    ) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+        initial_lives = session.player.lives
+        session.toggle_invincibility()
+
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+
+        assert session.player.lives == initial_lives
+
+    def test_invincibility_does_not_prevent_timeout_life_loss(self) -> None:
+        session = GameSession(GameConfig())
+        initial_lives = session.player.lives
+        session.toggle_invincibility()
+
+        session.update(session.level_time_left)
+
+        assert session.player.lives == initial_lives - 1
+        assert session.level_time_left == float(session.config.level_max_time)
+
     def test_player_respawns_at_original_position(self) -> None:
         session = GameSession(GameConfig())
         ghost = session.ghosts[0]
@@ -611,3 +636,101 @@ class TestGhostTimerUpdates:
         assert session.is_game_over is True
         assert ghost.edible_timer == 8.0
         assert ghost.respawn_timer == 5.0
+
+
+class TestCheatActions:
+    def test_ghost_freeze_can_be_toggled(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.toggle_ghost_freeze()
+        assert session.cheat_freeze_ghosts is True
+
+        session.toggle_ghost_freeze()
+        assert session.cheat_freeze_ghosts is False
+
+    def test_speed_boost_can_be_toggled(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.toggle_speed_boost()
+        assert session.cheat_speed_boost is True
+
+        session.toggle_speed_boost()
+        assert session.cheat_speed_boost is False
+
+    def test_skip_level_advances_to_next_level(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.skip_level()
+
+        assert session.current_level_index == 1
+
+    def test_skip_final_level_triggers_victory(self) -> None:
+        session = GameSession(GameConfig())
+        session.current_level_index = session.total_levels - 1
+
+        session.skip_level()
+
+        assert session.is_victory is True
+
+    def test_extra_life_increases_lives(self) -> None:
+        session = GameSession(GameConfig())
+        initial_lives = session.player.lives
+
+        session.add_extra_life()
+
+        assert session.player.lives == initial_lives + 1
+
+    def test_extra_lives_are_capped_at_99(self) -> None:
+        session = GameSession(GameConfig())
+        session.player.lives = 99
+
+        session.add_extra_life()
+
+        assert session.player.lives == 99
+
+    def test_make_all_ghosts_edible(self) -> None:
+        session = GameSession(GameConfig())
+
+        session.make_all_ghosts_edible()
+
+        assert all(ghost.is_edible for ghost in session.ghosts)
+
+    def test_frozen_ghosts_do_not_move(self) -> None:
+        session = GameSession(GameConfig())
+        initial_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        session.toggle_ghost_freeze()
+        session.update(1.0)
+
+        new_positions = [(ghost.x, ghost.y) for ghost in session.ghosts]
+
+        assert new_positions == initial_positions
+
+    def test_speed_boost_makes_player_move_faster(self) -> None:
+        normal_session = GameSession(GameConfig())
+        boosted_session = GameSession(GameConfig())
+
+        for session in (normal_session, boosted_session):
+            valid_directions = session.player.get_valid_directions(
+                session.maze.grid
+            )
+            assert valid_directions
+            dx, dy = valid_directions[0]
+            session.player.set_desired_direction(dx, dy)
+
+        normal_session.update(0.08)
+
+        boosted_session.toggle_speed_boost()
+        boosted_session.update(0.08)
+
+        normal_position = (
+            normal_session.player.x,
+            normal_session.player.y,
+        )
+        boosted_position = (
+            boosted_session.player.x,
+            boosted_session.player.y,
+        )
+
+        assert normal_position == normal_session.maze.player_spawn
+        assert boosted_position != boosted_session.maze.player_spawn
