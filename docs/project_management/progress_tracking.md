@@ -66,8 +66,6 @@ The following commands were executed successfully:
 
 ### Verification
 
-The following checks were executed successfully after implementation:
-
 | Command | Result |
 |---|---|
 | `uv run python -m pytest tests/test_highscore.py -v` | Passed — 42 test cases |
@@ -97,14 +95,12 @@ The following checks were executed successfully after implementation:
 | Player respawn logic implemented | Completed | `Player.respawn()` |
 | Entity test suite implemented | Completed | `tests/test_entities.py` — 24 test cases |
 | Player test suite implemented | Completed | `tests/test_entities.py` — 15 test cases |
-| Entity implementation committed | Completed | `feat: implement entity movement logic` |
-| Entity tests committed | Completed | `test: add entity movement and initialization tests` |
-| Player implementation committed | Completed | `feat: implement player movement logic` |
-| Player tests committed | Completed | `test: add player movement tests` |
+| Entity implementation committed | Completed | `2d31ef3` — `feat: implement entity movement logic` |
+| Entity tests committed | Completed | `2e074cd` — `test: add entity movement and initialization tests` |
+| Player implementation committed | Completed | `434d705` — `feat: implement player movement logic` |
+| Player tests committed | Completed | `7faea6f` — `test: add player movement tests` |
 
 ### Verification
-
-The following checks were executed successfully after implementation:
 
 | Command | Result |
 |---|---|
@@ -146,8 +142,6 @@ The following checks were executed successfully after implementation:
 
 ### Verification
 
-The following checks were executed successfully:
-
 | Command | Result |
 |---|---|
 | `uv run python -m pytest tests/test_config.py -v` | Passed — 20 tests |
@@ -164,13 +158,13 @@ The following checks were executed successfully:
 | Task | Status | Evidence |
 |---|---|---|
 | External MazeGenerator integration | Completed | `src/maze_adapter.py` — Safe import and `perfect=False` |
-| Maze fallback generation | Completed | Handled missing/failed package with `_create_fallback_grid()` |
+| Maze fallback generation | Completed | `_create_fallback_grid()` |
 | Breadth-First Search (BFS) pathfinding | Completed | `get_reachable_cells()` |
 | Dynamic player spawn calculation | Completed | `_find_center_spawn()` based on BFS |
-| Super-pacgum placement | Completed | 4 corner placements handled in `_populate_items()` |
-| Standard pacgum placement | Completed | Randomized placement using valid seed handling |
-| Win condition tracking | Completed | `remaining_pellets()` implemented |
-| Maze Adapter committed and pushed | Completed | `feat: implement item generation and win condition check` |
+| Super-pacgum placement | Completed | Four corner placements in `_populate_items()` |
+| Standard pacgum placement | Completed | Randomized placement using seed handling |
+| Win condition tracking | Completed | `remaining_pellets()` |
+| Maze adapter implementation committed | Completed | `315c26a` — `implement pacgum and superpacgum placement` |
 
 ### Verification
 
@@ -178,19 +172,159 @@ The following checks were executed successfully:
 |---|---|
 | `make lint` | Passed |
 | `make lint-strict` | Passed |
-| Integration review | Passed — Data structures align with Configuration and Entities |
+| Integration review | Passed — data structures aligned with Configuration and Entities |
 
-### Current Status
+---
 
-The initial project setup, planning and documentation phases are complete.
+## 2026-11-16 — Ghost AI Implementation
 
-The highscore manager, Entity, Player components, and the configuration loader have been fully tested and committed.
+### Completed Work
 
-The Maze Adapter (`maze_adapter.py`) is now complete, providing a fully functional grid with pathfinding (BFS), fallback generation, dynamic spawns, and populated items (pacgums and super-pacgums).
+| Task | Status | Evidence |
+|---|---|---|
+| Ghost movement and behaviour implemented | Completed | `src/entities.py` |
+| Chase behaviour implemented | Completed | Ghost AI |
+| Flee behaviour implemented | Completed | Edible ghost behaviour |
+| Corner respawn behaviour implemented | Completed | Ghost respawn logic |
+| Ghost AI implementation committed | Completed | `7590191` |
 
-### Next Steps
+---
 
-- Integrate the maze adapter with Entity and Player movement logic.
-- Confirm shared module interfaces and data formats between Maze and Game State.
-- Implement Ghost AI (movement and behaviour).
-- Implement central game session management (scoring, lives, collisions).
+## 2026-11-19 — Maze Integration and Game Session
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Maze pathfinding tests implemented | Completed | `tests/test_maze_adapter.py` |
+| Reciprocal wall handling corrected | Completed | `07f99ad` |
+| Randomized pellet placement for zero seeds corrected | Completed | `49883fd` |
+| Game session controller implemented | Completed | `src/game_state.py` — `GameSession` |
+| Level management implemented | Completed | `GameSession` |
+| Scoring and pellet collection implemented | Completed | `GameSession` |
+| Ghost collision and life handling implemented | Completed | `GameSession` |
+| Level progression implemented | Completed | `GameSession` |
+| Game session implementation committed | Completed | `bcb6277` |
+
+---
+
+## 2026-11-20 to 2026-11-21 — Gameplay Testing and Cheat Mode
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Game session initialization tests added | Completed | `76a3cee` |
+| Level progression tests added | Completed | `d555a9b`, `2f9659b` |
+| Pellet collection and scoring tests added | Completed | `8a084f1` |
+| Ghost collision and life handling tests added | Completed | `2e6ecb3` |
+| Game session update tests added | Completed | `3dcb2d0` |
+| Ghost timer tests added | Completed | `c2988f7`, `a55e86b` |
+| Ghost AI movement tests added | Completed | `875310c` |
+| Large delta-time update tests added | Completed | `89139a5` |
+| Ghost timer pause condition tests added | Completed | `aaa8131` |
+| Cheat mode features implemented | Completed | `b8f1f5b` |
+| Configuration test coverage expanded | Completed | `c11f37e` |
+| Highscore validation coverage expanded | Completed | `f737049` |
+| Code formatting and trailing newlines corrected | Completed | `fef13cf` |
+
+### Verification
+
+Automated tests were added for gameplay mechanics, level progression, ghost behaviour, timers and cheat mode. Additional tests covered configuration and highscore validation.
+
+---
+
+## 2026-11-22 — Maze Adapter Test Coverage
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Maze adapter edge-case coverage expanded | Completed | `30465d7` |
+| Maze generation and validation scenarios tested | Completed | `tests/test_maze_adapter.py` |
+
+---
+
+## 2026-11-23 — Pygame Interface and Application Integration
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Pygame application foundation implemented | Completed | `fcfa2c1` |
+| Main menu rendering implemented | Completed | `43c46e0` |
+| Highscore screen rendering implemented | Completed | `b50b844` |
+| Instructions screen rendering implemented | Completed | `e544197` |
+| Maze rendering implemented | Completed | `06a0dfd` |
+| Player rendering implemented | Completed | `86373cf` |
+| Ghost rendering implemented | Completed | `dbd6f67` |
+| HUD rendering implemented | Completed | `5126a9b` |
+| UI rendering implementation completed | Completed | `123b37c` |
+| Main event loop and keyboard controls integrated | Completed | `7e3d206` |
+| CLI entry point and configuration error handling implemented | Completed | `bbcbb44` |
+| Pause menu overlay and navigation implemented | Completed | `9fab318` |
+
+---
+
+## 2026-11-24 — End Screens, Validation and Final Testing
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Game-over screen implemented | Completed | `14a1fd1` |
+| Victory screen implemented | Completed | `14a1fd1` |
+| Highscore name input integrated into end screens | Completed | `14a1fd1` |
+| Game-over and victory screen tests added | Completed | `452ae3e` |
+| Cheat mode mechanics tests added | Completed | `d090829` |
+| Gameplay and configuration test coverage expanded | Completed | `0984541` |
+| Generated maze data validation implemented | Completed | `719a22e` |
+| UI and gameplay formatting cleaned up | Completed | `c9af349` |
+| Makefile run and debug commands corrected | Completed | `8dcdc7d` |
+| README updated against project subject | Completed | `d40b23e` |
+
+### Verification
+
+The following checks were executed successfully during final development and validation:
+
+| Check | Result |
+|---|---|
+| Full automated test suite | Passed |
+| `make lint` | Passed |
+| `make lint-strict` | Passed |
+| Application launch and main menu navigation | Manually verified |
+| Gameplay and pause functionality | Manually verified |
+| Missing and invalid configuration handling | Manually verified |
+
+---
+
+## Current Project Status
+
+The core Pac-Man game implementation is complete.
+
+Implemented functionality includes:
+
+- Configuration loading, validation and error handling.
+- Procedural maze generation using the assigned MazeGenerator package, including fallback handling.
+- Player and ghost movement.
+- Ghost AI with chase, flee and corner respawn behaviour.
+- Pacgum and super-pacgum placement and collection.
+- Scoring, lives and collision handling.
+- Level progression with at least 10 levels.
+- Countdown timer and pause functionality.
+- Cheat mode for testing and peer review.
+- Main menu, instructions, highscore screen and gameplay HUD.
+- Pause, game-over and victory screens.
+- Highscore persistence and player name input.
+- CLI entry point and Makefile commands.
+- Automated tests and static code quality checks.
+
+Project documentation has also been created, including the README, project analysis, timeline, team organization, risk analysis, acceptance test plan, progress tracking and blocker documentation.
+
+## Remaining Work
+
+- Review and update all project-management documents to reflect actual development, decisions and outcomes.
+- Complete the packaging and distribution requirements from the subject.
+- Verify the final repository structure and submission requirements.
+- Perform a final acceptance test against the subject.
+- Prepare for peer evaluation and possible recoding exercises.
