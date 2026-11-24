@@ -151,6 +151,31 @@ class TestMazeGeneration:
         assert level.grid[0][0] & WALL_NORTH
         assert level.grid[0][0] & WALL_WEST
 
+    def test_invalid_generator_cell_values_use_fallback(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        fake_maze = [[0] * 19 for _ in range(19)]
+        fake_maze[0][0] = 99
+
+        fake_generator = Mock()
+        fake_generator.maze = fake_maze
+
+        monkeypatch.setattr(
+            "src.maze_adapter.MazeGenerator",
+            Mock(return_value=fake_generator),
+        )
+
+        level = MazeLevel()
+
+        assert level.grid[0][0] & WALL_NORTH
+        assert level.grid[0][0] & WALL_WEST
+        assert all(
+            isinstance(cell, int) and 0 <= cell <= CLOSED_BLOCK
+            for row in level.grid
+            for cell in row
+        )
+
 
 class TestPlayerSpawn:
     def test_player_spawn_is_inside_grid(self) -> None:

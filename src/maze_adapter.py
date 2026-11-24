@@ -74,7 +74,17 @@ class MazeLevel:
             if (
                 isinstance(maze_data, list)
                 and len(maze_data) == self.height
-                and len(maze_data[0]) == self.width
+                and all(
+                    isinstance(row, list)
+                    and len(row) == self.width
+                    and all(
+                        isinstance(cell, int)
+                        and not isinstance(cell, bool)
+                        and 0 <= cell <= CLOSED_BLOCK
+                        for cell in row
+                    )
+                    for row in maze_data
+                )
             ):
                 return [list(row) for row in maze_data]
         except Exception as exc:
