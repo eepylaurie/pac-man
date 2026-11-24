@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 from src.config import GameConfig
 from src.entities import Ghost
 from src.game_state import GameSession
-from src.highscore import HighscoreManager
+from src.highscore import HighscoreManager, MAX_NAME_LENGTH
 from src.ui import (
     PacManApp,
     COLOR_BG,
@@ -465,3 +465,144 @@ def test_draw_hud_displays_game_information(
     )
     assert "Invincibility" in rendered_text[1]
     assert "[P/ESC]: Pause" in rendered_text[1]
+
+
+def test_render_game_over_screen(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+    app.session = cast(GameSession, SimpleNamespace(score=500))
+
+    app._render_end_screen(is_victory=False)
+
+    assert "GAME OVER" in drawn_text
+    assert "Final Score: 500 pts" in drawn_text
+
+
+def test_render_victory_screen(
+    app: PacManApp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn_text: list[str] = []
+
+    def capture_text(
+        text: str,
+        font: pygame.font.Font,
+        color: tuple[int, int, int],
+        y: int,
+    ) -> None:
+        drawn_text.append(text)
+
+    monkeypatch.setattr(app, "_draw_centered_text", capture_text)
+    app.session = cast(GameSession, SimpleNamespace(score=1500))
+
+    app._render_end_screen(is_victory=True)
+
+    assert "VICTORY!" in drawn_text
+    assert "Congratulations! You completed all levels!" in drawn_text
+    assert "Final Score: 1500 pts" in drawn_text
+
+
+def test_end_screen_enter_saves_score_and_returns_to_menu(
+    app: PacManApp,
+) -> None:
+    app.session = cast(GameSession, SimpleNamespace(score=500))
+    app.name_input = "Laurie"
+
+    event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)
+
+    app._handle_end_input(event)
+
+    scores = app.highscores.get_top_scores()
+
+    assert any(
+        entry.name == "Laurie" and entry.score == 500 for entry in scores
+    )
+    assert app.session is None
+    assert app.state == "MENU"
+
+
+def test_end_screen_empty_name_uses_player_fallback(
+    app: PacManApp,
+) -> None:
+    app.session = cast(GameSession, SimpleNamespace(score=300))
+    app.name_input = ""
+
+    event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)
+
+    app._handle_end_input(event)
+
+    scores = app.highscores.get_top_scores()
+
+    assert any(
+        entry.name == "Player" and entry.score == 300 for entry in scores
+    )
+    assert app.session is None
+    assert app.state == "MENU"
+
+
+def test_end_screen_backspace_removes_last_character(
+    app: PacManApp,
+) -> None:
+    app.name_input = "Laurie"
+
+    event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_BACKSPACE)
+
+    app._handle_end_input(event)
+
+    assert app.name_input == "Lauri"
+
+
+def test_end_screen_accepts_only_ascii_letters_digits_and_spaces(
+    app: PacManApp,
+) -> None:
+    valid_event = pygame.event.Event(
+        pygame.KEYDOWN, key=pygame.K_a, unicode="a"
+    )
+    app._handle_end_input(valid_event)
+
+    digit_event = pygame.event.Event(
+        pygame.KEYDOWN, key=pygame.K_5, unicode="5"
+    )
+    app._handle_end_input(digit_event)
+
+    space_event = pygame.event.Event(
+        pygame.KEYDOWN, key=pygame.K_SPACE, unicode=" "
+    )
+    app._handle_end_input(space_event)
+
+    punctuation_event = pygame.event.Event(
+        pygame.KEYDOWN, key=pygame.K_EXCLAIM, unicode="!"
+    )
+    app._handle_end_input(punctuation_event)
+
+    non_ascii_event = pygame.event.Event(
+        pygame.KEYDOWN, key=pygame.K_e, unicode="é"
+    )
+    app._handle_end_input(non_ascii_event)
+
+    assert app.name_input == "a5 "
+
+
+def test_end_screen_name_does_not_exceed_max_length(
+    app: PacManApp,
+) -> None:
+    app.name_input = "A" * MAX_NAME_LENGTH
+
+    event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_b, unicode="b")
+
+    app._handle_end_input(event)
+
+    assert len(app.name_input) == MAX_NAME_LENGTH
+    assert app.name_input == "A" * MAX_NAME_LENGTH
