@@ -418,3 +418,18 @@ def test_unreadable_file_raises_value_error(
 
     with pytest.raises(ValueError, match="Unable to read configuration file"):
         load_config(config_file)
+
+
+def test_more_than_ten_levels_are_preserved(tmp_path: Path) -> None:
+    data = {
+        "levels": [
+            {"width": 19, "height": 19, "seed": 42},
+            *[{"width": 21, "height": 21, "seed": i} for i in range(1, 12)],
+        ]
+    }
+    config_file = create_config_file(tmp_path, json.dumps(data))
+
+    config = load_config(config_file)
+
+    assert len(config.levels) == 12
+    assert config.levels[11] == LevelConfig(21, 21, 11)

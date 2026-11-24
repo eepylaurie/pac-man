@@ -317,6 +317,21 @@ class TestPelletCollection:
 
         assert session.score == session.config.points_per_pacgum
 
+    def test_collecting_last_pellet_on_final_level_triggers_victory(
+        self,
+    ) -> None:
+        session = GameSession(GameConfig())
+        session.current_level_index = session.total_levels - 1
+
+        pos = (session.player.x, session.player.y)
+        session.maze.pacgums = {pos}
+        session.maze.super_pacgums = set()
+
+        session._check_pellets()
+
+        assert session.is_victory is True
+        assert session.current_level_index == session.total_levels - 1
+
 
 class TestGhostCollisions:
     def test_normal_ghost_collision_deducts_one_life(self) -> None:
@@ -444,6 +459,22 @@ class TestGhostCollisions:
         session._check_ghost_collisions()
 
         assert session.player.lives == initial_lives
+
+    def test_eaten_ghost_cannot_award_points_twice(self) -> None:
+        session = GameSession(GameConfig())
+        ghost = session.ghosts[0]
+
+        ghost.make_edible(8.0)
+        ghost.x = session.player.x
+        ghost.y = session.player.y
+
+        session._check_ghost_collisions()
+        score_after_first_collision = session.score
+
+        session._check_ghost_collisions()
+
+        assert score_after_first_collision == session.config.points_per_ghost
+        assert session.score == score_after_first_collision
 
 
 class TestGameSessionUpdate:
@@ -603,6 +634,28 @@ class TestGameSessionUpdate:
         session.update(2.0)
 
         assert ghost.edible_timer == pytest.approx(8.0)
+
+    def test_timeout_respawns_player_and_resets_ghosts(self) -> None:
+        session = GameSession(GameConfig())
+
+        for ghost in session.ghosts:
+            ghost.x += 1
+            ghost.y += 1
+
+        session.update(session.level_time_left)
+
+        assert (session.player.x, session.player.y) == (
+            session.player.spawn_x,
+            session.player.spawn_y,
+        )
+
+        for ghost in session.ghosts:
+            assert (ghost.x, ghost.y) == (
+                ghost.spawn_x,
+                ghost.spawn_y,
+            )
+            assert ghost.edible_timer == 0.0
+            assert ghost.respawn_timer == 0.0
 
 
 class TestGhostTimerUpdates:
