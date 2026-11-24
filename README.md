@@ -2,6 +2,11 @@
 
 # Pac-Man
 
+[![Build Linux Package](https://github.com/eepylaurie/pac-man/actions/workflows/build-linux.yml/badge.svg?branch=main&color=08872B)](https://github.com/eepylaurie/pac-man/actions/workflows/build-linux.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=FFD43B)
+![Linux](https://img.shields.io/badge/Linux-x86--64-FCC624?logo=linux&logoColor=111111)
+[![itch.io](https://img.shields.io/badge/itch.io-Download-FA5C5C?logo=itch.io&logoColor=white)](https://eepylaurie.itch.io/pac-man)
+
 ## Description
 
 Pac-Man is a 2D maze game developed in Python using pygame-ce.
