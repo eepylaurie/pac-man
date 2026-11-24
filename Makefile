@@ -4,10 +4,10 @@ install:
 	uv sync --extra dev
 
 run:
-	uv run python pac-man.py
+	uv run python pac-man.py config.json
 
 debug:
-	uv run python -m pdb pac-man.py
+	uv run python -m pdb pac-man.py config.json
 
 clean:
 	rm -rf .mypy_cache .pytest_cache .coverage htmlcov build dist
