@@ -17,7 +17,6 @@ from src.maze_adapter import (  # noqa: E402
     WALL_WEST,
 )
 
-
 WINDOW_WIDTH: int = 860
 WINDOW_HEIGHT: int = 860
 HUD_HEIGHT: int = 70
@@ -457,9 +456,7 @@ class PacManApp:
         )
 
         box_rect = pygame.Rect(WINDOW_WIDTH // 2 - 180, 465, 360, 56)
-        pygame.draw.rect(
-            self.screen, (30, 35, 52), box_rect, border_radius=6
-        )
+        pygame.draw.rect(self.screen, (30, 35, 52), box_rect, border_radius=6)
         pygame.draw.rect(
             self.screen,
             COLOR_HIGHLIGHT,
