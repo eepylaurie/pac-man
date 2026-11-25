@@ -15,8 +15,8 @@ Each issue is documented together with its impact, resolution and current status
 | B5 | 2026-11-19 | Zero seed did not produce randomized pellet placement | Using a zero seed could result in unintended deterministic pellet placement. | Corrected the randomization behaviour and added tests. | Resolved |
 | B6 | 2026-11-22 – 2026-11-24 | Generated maze data required additional validation | Unexpected or invalid generator output could cause problems when integrating generated mazes into the game. | Expanded maze adapter validation and added tests for invalid generated cell values and edge cases. | Resolved |
 | B7 | 2026-11-23 – 2026-11-24 | Game interface and application integration took longer than planned | Rendering, event handling, screen navigation, CLI integration and end screens extended the original schedule. | Implemented and integrated the interface incrementally, followed by additional testing and corrections. | Resolved |
-| B8 | 2026-11-08 – 2026-11-24 | Original development schedule was exceeded | The planned 10-day implementation period was insufficient for all implementation, integration and testing tasks. | Adjusted the schedule, prioritized required functionality and continued development through 2026-11-24. | Managed; final work ongoing |
-| B9 | 2026-11-24 | Final packaging and clean-environment verification remain outstanding | The project cannot be considered fully delivery-ready until the distributable package and its installation process have been verified. | Complete packaging and test the resulting build in a clean environment. | Open |
+| B8 | 2026-11-08 – 2026-11-25 | Original development schedule was exceeded | The planned 10-day implementation period was insufficient for all implementation, integration, testing and packaging tasks. | Adjusted the schedule, prioritized required functionality and completed implementation, packaging and documentation by 2026-11-25. | Resolved |
+| B9 | 2026-11-24 – 2026-11-25 | Distributable packaging and public release required finalization | The project needed a standalone build and public download for evaluation. | Created `build_linux.sh` with PyInstaller, automated Linux builds via GitHub Actions, and published the package on itch.io. | Resolved |
 
 ## 2. Issue Resolution Process
 
@@ -41,14 +41,6 @@ Responsibilities were adjusted during development as implementation and testing 
 
 ## 4. Current Status
 
-The previously identified implementation issues have been resolved through code changes, validation and additional automated tests.
+All recorded implementation, integration and packaging issues have been resolved.
 
-The main remaining items are:
-
-- Complete the distributable package.
-- Verify the package in a clean environment.
-- Finish the acceptance test plan.
-- Perform final regression testing.
-- Confirm that all required submission files are present.
-
-The issue log will be updated if additional blockers or significant problems arise during finalization.
+Automated tests, strict linting (`make lint-strict`), Linux packaging (`build_linux.sh`), and documentation updates are complete. A final clean-environment walkthrough of the packaged build is performed directly prior to peer evaluation.

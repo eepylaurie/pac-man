@@ -1,4 +1,4 @@
-"""Object-oriented entities (Entity base class and Player) for Pac-Man."""
+"""Object-oriented entities (Entity, Player, and Ghost) for Pac-Man."""
 
 import random
 from src.maze_adapter import CLOSED_BLOCK, DIRECTION_BITS

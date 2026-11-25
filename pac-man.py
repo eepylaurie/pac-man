@@ -1,3 +1,5 @@
+"""Command-line entry point for the 42 Pac-Man project."""
+
 from pathlib import Path
 import sys
 

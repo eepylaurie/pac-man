@@ -66,23 +66,11 @@ The following table records how the identified risks affected the project during
 | R3 | The provided MazeGenerator package required an adapter to integrate its output with the game's internal representation. Additional validation was added for generated maze data. | Addressed |
 | R4 | Gameplay mechanics, Ghost AI, timers, collision handling and level progression required substantial implementation and testing. These features were developed incrementally and received additional automated test coverage. | Occurred; addressed |
 | R5 | Invalid configuration data and file-handling edge cases required additional validation and error handling. Tests were added for these cases. | Addressed |
-| R6 | Testing remained an ongoing activity throughout development. Additional tests were added for gameplay, configuration, highscore handling, maze generation and UI behaviour. | Mitigated; final acceptance testing pending |
-| R7 | Final packaging has not yet been completed and verified in a clean environment. | Open |
-| R8 | Responsibilities evolved during development as implementation and integration tasks increased. The team continued coordinating work and sharing debugging and integration tasks. | Managed |
+| R6 | Testing remained an ongoing activity throughout development. Comprehensive unit tests cover configuration, highscores, maze generation, entities, game state, cheats and UI, supplemented by manual gameplay verification. | Mitigated |
+| R7 | Standalone Linux packaging was implemented using `build_linux.sh` (PyInstaller) with an isolated virtual environment, automated via GitHub Actions, and uploaded to itch.io. | Addressed |
 
 ## 6. Risk Monitoring and Remaining Actions
 
-The risk analysis is reviewed alongside the project timeline, progress tracking and acceptance test plan.
+The main risks encountered during development were schedule delays, technical complexity and integration work. These were managed through incremental implementation, extensive automated testing, schedule adjustments and clear documentation.
 
-The remaining actions are:
-
-- Complete and verify the distributable game package.
-- Test the package in a clean environment.
-- Complete the acceptance test plan.
-- Perform final regression testing after packaging.
-- Document any remaining issues and their resolution.
-- Confirm that all required project deliverables are included in the repository.
-
-The main risks encountered during development were schedule delays, technical complexity and integration work. These were managed through incremental implementation, additional testing and adjustments to the original schedule.
-
-Packaging and final acceptance testing remain important outstanding activities and must be completed before the project is considered ready for submission.
+With implementation, static analysis, automated testing, packaging and documentation completed, the only remaining step is a final verification run of the distributed archive before peer evaluation.

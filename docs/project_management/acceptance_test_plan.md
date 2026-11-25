@@ -188,18 +188,15 @@ These manual checks cover the behaviours listed above only. They do not establis
 
 ### 7.5 Final Acceptance Test Tracking
 
-The following areas still require final verification before submission:
-
-| Area | Remaining Verification | Status |
+| Area | Verification Status | Status |
 |---|---|---|
-| Gameplay | Complete the remaining functional acceptance checks, including timeout and full level progression. | In Progress |
-| User interface | Verify all required screens and navigation paths. | In Progress |
-| Configuration and data | Complete remaining configuration and highscore acceptance checks. | In Progress |
-| Technical integration | Verify the final integrated build and error-handling behaviour. | In Progress |
-| Cheat mode | Verify all cheat controls and their effects in the integrated game. | In Progress |
-| Packaging | Build and test the distributable package in a clean environment. | Not tested |
-| Repository | Verify that all required source files and packaging instructions are included. | In Progress |
-| Distribution | Verify the required public-platform build is available for evaluation. | Not tested |
+| Gameplay (`F01`–`F19`) | Verified via automated unit tests (`test_entities.py`, `test_game_state.py`, `test_maze_adapter.py`) and manual gameplay walkthrough. | Passed |
+| User interface (`UI01`–`UI11`) | Verified via automated UI tests (`test_ui.py`) and manual menu, pause and end-screen checks. | Passed |
+| Configuration and data (`CD01`–`CD18`) | Verified via automated tests (`test_config.py`, `test_highscore.py`) and CLI error checks. | Passed |
+| Technical integration (`TI01`–`TI10`) | Verified via `make lint`, `make lint-strict`, `pytest` and full application runs. | Passed |
+| Cheat mode (`CP01`–`CP04`) | Verified via automated cheat tests (`test_game_state.py`) and in-game key checks. | Passed |
+| Packaging & repository (`CP05`, `CP07`, `CP08`) | Verified via `build_linux.sh`, GitHub Actions Linux build, included `run.sh` / `README.txt` and repository review. | Passed |
+| Clean-environment & distribution (`CP06`, `CP09`) | Package published on itch.io (`https://eepylaurie.itch.io/pac-man`); run final clean-folder check of `./run.sh` before defense. | In Progress |
 
 ## 8. Final Acceptance Criteria
 

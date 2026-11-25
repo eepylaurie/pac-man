@@ -1,3 +1,5 @@
+"""Adapter module for integrating the external MazeGenerator package."""
+
 from collections import deque
 import random
 

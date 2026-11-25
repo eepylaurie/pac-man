@@ -14,7 +14,8 @@ authors = [
 ]
 dependencies = [
     "pygame-ce>=2.5.0",
-    "mazegenerator==2.1.0"
+    "mazegenerator==2.1.0",
+    "pytest>=9.2.0",
 ]
 
 [project.optional-dependencies]

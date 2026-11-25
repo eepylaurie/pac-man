@@ -10,9 +10,9 @@ This document outlines the planned development schedule, milestones, responsibil
 | Team members | `lmatthes` and `sabo-gla` |
 | Preparation completed | 2026-11-07 |
 | Original planned implementation period | 2026-11-08 to 2026-11-17 |
-| Actual implementation period | 2026-11-08 to 2026-11-24 |
+| Actual implementation period | 2026-11-08 to 2026-11-25 |
 | Planned duration | 10 days |
-| Actual development duration | 17 days |
+| Actual development duration | 18 days |
 
 The project was initially divided into six milestones. Tasks were distributed between both team members to allow parallel development where possible, followed by integration, testing and documentation.
 
@@ -25,7 +25,7 @@ The project was initially divided into six milestones. Tasks were distributed be
 | M3: Maze and Entities | Maze generation, entity classes, player movement and ghost behaviour | 2026-11-10 – 2026-11-11 | 2026-11-10 – 2026-11-16 | Completed |
 | M4: Core Game Loop | Game state, scoring, lives, timers, collisions and level progression | 2026-11-12 – 2026-11-13 | 2026-11-19 – 2026-11-21 | Completed |
 | M5: Pygame Interface | Menus, game rendering, HUD, pause and end screens | 2026-11-14 – 2026-11-15 | 2026-11-23 – 2026-11-24 | Completed |
-| M6: QA and Packaging | Integration, acceptance testing, bug fixing, packaging and final documentation | 2026-11-16 – 2026-11-17 | 2026-11-20 – ongoing | In Progress |
+| M6: QA and Packaging | Integration, acceptance testing, bug fixing, packaging and final documentation | 2026-11-16 – 2026-11-17 | 2026-11-20 – 2026-11-25 | Completed |
 
 The actual periods represent the approximate dates on which the main implementation work took place. Some testing and integration activities overlapped with other milestones.
 
@@ -237,6 +237,13 @@ The following milestones were completed after the original ten-day schedule.
 - Corrected Makefile run and debug commands.
 - Updated the README against the project subject.
 - Evidence: `14a1fd1`, `452ae3e`, `d090829`, `0984541`, `719a22e`, `8dcdc7d`, `d40b23e`.
+
+### 2026-11-25 — Packaging, Distribution, and Finalization
+
+- Added standalone Linux x86_64 packaging script (`build_linux.sh`) using PyInstaller.
+- Set up automated Linux package builds via GitHub Actions and published the build on itch.io.
+- Completed PEP 257 module docstrings and cleaned up `src/__init__.py`.
+- Finalized `README.md` and all `docs/project_management/` documents.
 
 ## Milestone Completion Criteria
 

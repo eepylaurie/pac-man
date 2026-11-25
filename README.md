@@ -238,6 +238,7 @@ The project follows a modular, object-oriented architecture. Each module is resp
 
 ```text
 pac-man/
+├── build_linux.sh
 ├── config.json
 ├── highscores.json          # Created automatically when scores are saved
 ├── pac-man.py
@@ -246,6 +247,9 @@ pac-man/
 ├── uv.lock
 ├── mazegenerator-2.1.0-py3-none-any.whl
 ├── README.md
+├── docs/
+│   ├── project_management/
+│   └── team_guides/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py
@@ -268,7 +272,7 @@ pac-man/
 | Module | Responsibility |
 | --- | --- |
 | `pac-man.py` | Loads the configuration, initializes the highscore manager, and starts the application. |
-| `src/__init__.py` | Provides the application entry-point function. |
+| `src/__init__.py` | Marks `src` as a Python package. |
 | `src/config.py` | Loads, validates, and manages game configuration settings. |
 | `src/entities.py` | Defines the base entity, player, and ghost classes, including movement and behavior. |
 | `src/game_state.py` | Manages gameplay, level progression, collisions, scoring, lives, timers, and cheat mechanics. |
@@ -276,6 +280,7 @@ pac-man/
 | `src/maze_adapter.py` | Integrates the maze generator, validates generated mazes, and places game elements. |
 | `src/ui.py` | Handles the Pygame application, menus, input, rendering, and game screens. |
 | `tests/` | Contains automated tests for the game's modules. |
+| `build_linux.sh` | Builds the standalone Linux *x86_64 executable and ZIP archive using PyInstaller*. |
 
 ### Module relationships
 
@@ -296,6 +301,13 @@ The project uses:
 - **Flake8** – Code linting.
 - **Mypy** – Static type checking.
 - **pytest** – Automated testing.
+
+## Packaging and Distribution
+
+The game can be packaged as a standalone Linux x86_64 bundle using `build_linux.sh` (PyInstaller):
+
+```bash
+./build_linux.sh
 
 ## Project Management
 

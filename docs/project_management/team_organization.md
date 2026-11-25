@@ -15,9 +15,9 @@ Responsibilities were initially divided by module, with additional work shared a
 
 | Team Member | Main Responsibilities |
 |---|---|
-| **`lmatthes`** | Highscore system (`src/highscore.py`), UI implementation (`src/ui.py`), gameplay implementation, integration, and most of the testing |
-| **`sabo-gla`** | Configuration loader (`src/config.py`), pause, game-over and victory screen implementation, and CLI integration |
-| **Both** | Project setup, shared interfaces, debugging, fixing issues, code reviews, and documentation |
+| **`lmatthes`** | Project setup, highscore system (`src/highscore.py`), Entity and Player mechanics (`src/entities.py`), core GameSession controller (`src/game_state.py`), Pygame rendering and HUD (`src/ui.py`), Linux packaging (`build_linux.sh`), CI/itch.io release, and most of the automated testing |
+| **`sabo-gla`** | Configuration loader (`src/config.py`), maze adapter (`src/maze_adapter.py`), Ghost AI (`src/entities.py`), cheat modes (`src/game_state.py`), CLI integration (`pac-man.py`), UI event loop, pause menu, and game-over/victory screens (`src/ui.py`) |
+| **Both** | Shared interfaces, integration, debugging, fixing issues, code reviews, and project documentation |
 
 Although responsibilities were initially divided by module, both team members contributed to the overall implementation and integration of the game.
 
@@ -41,4 +41,4 @@ Although responsibilities were initially divided by module, both team members co
 
 ## 5. Responsibility Updates
 
-The initial division of responsibilities evolved during development. Work was adjusted as new implementation and integration tasks arose. Testing, debugging and integration became shared parts of the development process, with most testing carried out by `lmatthes`.
+The initial division of responsibilities evolved during development. Work was adjusted as new implementation and integration tasks arose. Testing, debugging and integration became shared parts of the development process, with testing and packaging carried out by `lmatthes`.

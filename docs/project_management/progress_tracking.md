@@ -298,6 +298,28 @@ The following checks were executed successfully during final development and val
 
 ---
 
+## 2026-11-25 — Packaging, Distribution, and Final Documentation
+
+### Completed Work
+
+| Task | Status | Evidence |
+|---|---|---|
+| Standalone Linux packaging script implemented | Completed | `build_linux.sh` (PyInstaller bundle with `run.sh` and `README.txt`) |
+| Automated Linux build workflow configured | Completed | GitHub Actions workflow (`build-linux.yml`) |
+| Distributable build published for evaluation | Completed | itch.io release (`https://eepylaurie.itch.io/pac-man`) |
+| Module docstrings and package entry cleaned up | Completed | `pac-man.py`, `src/__init__.py`, `src/entities.py`, `src/maze_adapter.py` |
+| README updated with packaging and distribution details | Completed | `README.md` |
+| Project management documents finalized | Completed | `docs/project_management/` |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `make lint` | Passed |
+| `make lint-strict` | Passed |
+| `uv run python -m pytest` | Passed |
+| Standalone Linux package build | Passed (`build_linux.sh` / GitHub Actions) |
+
 ## Current Project Status
 
 The core Pac-Man game implementation is complete.
@@ -323,8 +345,5 @@ Project documentation has also been created, including the README, project analy
 
 ## Remaining Work
 
-- Review and update all project-management documents to reflect actual development, decisions and outcomes.
-- Complete the packaging and distribution requirements from the subject.
-- Verify the final repository structure and submission requirements.
-- Perform a final acceptance test against the subject.
-- Prepare for peer evaluation and possible recoding exercises.
+- Perform final manual walkthrough of the packaged Linux build in a clean environment prior to peer evaluation.
+- Prepare for peer evaluation and potential recoding exercises.
