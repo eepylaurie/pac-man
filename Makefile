@@ -1,3 +1,4 @@
+
 .PHONY: install run debug clean lint lint-strict
 
 install:
@@ -15,9 +16,9 @@ clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
 
 lint:
-	uv run flake8 . --extend-exclude=.venv
-	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	uv run flake8 . --extend-exclude=.venv,.venv-build,dist,build
+	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --exclude '(^|/)(\.venv|dist|build)/'
 
 lint-strict:
-	uv run flake8 . --extend-exclude=.venv
-	uv run mypy . --strict
+	uv run flake8 . --extend-exclude=.venv,.venv-build,dist,build
+	uv run mypy . --strict --exclude '(^|/)(\.venv|\.venv-build|dist|build)/'
