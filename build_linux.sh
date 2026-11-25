@@ -140,8 +140,21 @@ Do not move or delete the internal game files.
 INSTRUCTIONS
 
 echo "==> Creating ZIP archive..."
-cd "$DIST_DIR"
-zip -r "${APP_NAME}-linux-x86_64.zip" "$APP_NAME"
+python - <<PY
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+package_dir = Path("${PACKAGE_DIR}")
+archive_path = Path("${DIST_DIR}/${APP_NAME}-linux-x86_64.zip")
+
+with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
+    for file_path in package_dir.rglob("*"):
+        if file_path.is_file():
+            archive.write(
+                file_path,
+                file_path.relative_to(package_dir.parent),
+            )
+PY
 
 echo "==> Build complete:"
 echo "${DIST_DIR}/${APP_NAME}-linux-x86_64.zip"
