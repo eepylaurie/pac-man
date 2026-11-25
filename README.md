@@ -308,6 +308,7 @@ The game can be packaged as a standalone Linux x86_64 bundle using `build_linux.
 
 ```bash
 ./build_linux.sh
+```
 
 ## Project Management
 
